@@ -167,18 +167,18 @@ function buildLab(){clearG();upd=()=>{};envLab();EYES=[];OBJ={};rects=[];circles
  const inc=new THREE.Group();inc.position.set(2.35,.91,-3.12);G.add(inc);mesh(new THREE.BoxGeometry(.95,.82,.62),M(0xc4cfd7,{roughness:.35,metalness:.35}),0,.41,0,inc);mesh(new THREE.BoxGeometry(.97,.06,.64),M(0x0077c8,{roughness:.4}),0,.8,0,inc);
  mesh(new THREE.BoxGeometry(.7,.55,.02),T(0x9fc2d0,.45,{roughness:.05,clearcoat:1}),-.08,.38,.315,inc);
  incS=screen(256,96);const ds=mesh(new THREE.PlaneGeometry(.3,.115),new THREE.MeshBasicMaterial({map:incS.t,toneMapped:false}),.32,.66,.315,inc);ds.castShadow=false;drawIncS(G2.temp||37);
- mesh(Sp(.018,10,8),GL,.32,.5,.32,inc);OBJ.incubadora={o:inc,r:1.8,h:1.15};
+ mesh(Sp(.018,10,8),GL,.32,.5,.32,inc);OBJ.incubadora={o:inc,r:1.8,h:.98};
  /* microscópio */
  const mc=new THREE.Group();mc.position.set(0,.91,-3.1);G.add(mc);const mw=M(0xeef2f4,{roughness:.35,envMapIntensity:.5}),md=M(0x2a2e33,{roughness:.45});
  mesh(new THREE.BoxGeometry(.32,.05,.3),mw,0,.025,0,mc);mesh(new THREE.BoxGeometry(.07,.42,.09),mw,0,.24,-.1,mc);mesh(new THREE.BoxGeometry(.2,.02,.18),md,0,.2,.03,mc);
  const hd=mesh(new THREE.BoxGeometry(.1,.1,.2),mw,0,.44,-.02,mc);hd.rotation.x=-.25;[-.035,.035].forEach(x=>{const e=mesh(Cy(.016,.016,.14,14),md,x,.54,.07,mc);e.rotation.x=-.7});
- mesh(Cy(.03,.03,.08,14),md,0,.33,.03,mc);mesh(Cy(.045,.045,.012,24),T(0xdff1ff,.5),0,.215,.03,mc);OBJ.microscopio={o:mc,r:1.8,h:1.0};
+ mesh(Cy(.03,.03,.08,14),md,0,.33,.03,mc);mesh(Cy(.045,.045,.012,24),T(0xdff1ff,.5),0,.215,.03,mc);OBJ.microscopio={o:mc,r:1.8,h:.72};
  /* estante de tubos e pipeta */
  const rk=new THREE.Group();rk.position.set(-2.2,.91,-3.1);G.add(rk);mesh(new THREE.BoxGeometry(.5,.08,.16),M(0x0077c8,{roughness:.4}),0,.12,0,rk);
  for(let i=0;i<5;i++){mesh(Cy(.018,.012,.16,12),T(0xeaf6ff,.45),-.2+i*.1,.16,0,rk);mesh(Cy(.02,.02,.025,12),M(i%2?0xa4d65e:0x41b6e6),-.2+i*.1,.25,0,rk)}
- if(!G2.gone.has('pipeta')&&heldKind!=='pipeta'){const pp=item('pipeta');pp.position.set(0,.02,.22);pp.rotation.y=Math.PI/2;rk.add(pp);OBJ['item:pipeta']={o:rk,r:1.8,h:.75}}
+ if(!G2.gone.has('pipeta')&&heldKind!=='pipeta'){const pp=item('pipeta');pp.position.set(0,.02,.22);pp.rotation.y=Math.PI/2;rk.add(pp);OBJ['item:pipeta']={o:rk,r:1.8,h:.45}}
  /* bancada lateral com a palheta (só depois do cultivo) */
- if(G2.embReady&&!G2.gone.has('palheta')&&heldKind!=='palheta'){const pb=new THREE.Group();pb.position.set(.75,.91,-3.05);G.add(pb);mesh(new THREE.BoxGeometry(.28,.16,.2),M(0x2e8b57,{roughness:.5}),0,.08,0,pb);const pa=item('palheta');pa.position.set(0,.2,0);pa.rotation.y=Math.PI/2;pb.add(pa);OBJ['item:palheta']={o:pb,r:1.8,h:.7}}
+ if(G2.embReady&&!G2.gone.has('palheta')&&heldKind!=='palheta'){const pb=new THREE.Group();pb.position.set(.75,.91,-3.05);G.add(pb);mesh(new THREE.BoxGeometry(.28,.16,.2),M(0x2e8b57,{roughness:.5}),0,.08,0,pb);const pa=item('palheta');pa.position.set(0,.2,0);pa.rotation.y=Math.PI/2;pb.add(pa);OBJ['item:palheta']={o:pb,r:1.8,h:.4}}
  /* porta para o campo */
  const dr=new THREE.Group();dr.position.set(3.98,0,1.9);G.add(dr);mesh(new THREE.BoxGeometry(.06,2.2,1.1),M(0xe8edf0,{roughness:.5}),0,1.1,0,dr);mesh(new THREE.BoxGeometry(.04,.12,.5),M(0xa4d65e,{emissive:0x6aa52e,emissiveIntensity:.6}),-.04,2.38,0,dr);
  mesh(new THREE.BoxGeometry(.05,.05,.25),M(0x8a949c,{metalness:.8}),-.06,1.05,-.38,dr);const dd=new THREE.Object3D();dd.position.set(-.4,1,0);dr.add(dd);OBJ.porta={o:dd,r:1.4,h:1.4};
@@ -208,7 +208,7 @@ function actUI(){const b=q('#act'),n=mode==='walk'&&!busy&&tk&&tk.act!=='go'&&ne
 /* ---------- fluxo das tarefas ---------- */
 function spawn(w,from){if(w==='lab'){P.x=0;P.z=2.4;P.yaw=0;P.pitch=-.1}else if(from==='lab'){P.x=5.6;P.z=4;P.yaw=Math.PI/2+.35;P.pitch=-.1}else{P.x=.2;P.z=7.6;P.yaw=0;P.pitch=-.1}}
 function goTask(i){ti=i;tk=mis.tasks[i];st.p=0;busy=true;if(tk.act==='days'){calDay=0;drawCal()}
- const show=()=>{mode='walk';setMarkers();sayIn();setTimeout(()=>{busy=false},450)};
+ const show=()=>{mode='walk';if(!targets().length&&tk.act!=='go'&&world===tk.w){tk.w==='lab'?buildLab():buildField()}setMarkers();sayIn();setTimeout(()=>{busy=false},450)};
  if(world!==tk.w){const from=world;fade(()=>{tk.w==='lab'?buildLab():buildField();if(from!=='micro'||tk.w!=='lab')spawn(tk.w,from);show()})}else show()}
 function done(){if(busy)return;busy=true;holding=0;if(tk.ok)toast(tk.ok);sayOut();
  if(['use','hold','micro'].includes(tk.act)&&heldKind){G2.gone.add(heldKind);holdItem(null)}
@@ -234,10 +234,10 @@ function chooseCow(i){if(tk.r!==undefined&&i!==tk.r){toast(tk.no,'warn');return}
 function glow(p){const g=mesh(Sp(.07,16,12),GL,p.x,p.y,p.z);tween(1.2,k=>{g.scale.setScalar(1+k*2.5);g.material.opacity=1-k;g.material.transparent=true},()=>G.remove(g))}
 function openTemp(){const tp=q('#tp'),r=q('#tpR'),o=q('#tpV');tp.hidden=false;r.value=37;const up=()=>{const v=+r.value;o.textContent=v.toFixed(1).replace('.',',')+' °C';drawIncS(v)};up();r.oninput=up;r.focus();
  q('#tpOk').onclick=()=>{const v=+r.value;if(Math.abs(v-38.5)<=.4){G2.temp=v;tp.hidden=true;done()}else toast(v>38.5?'Quente demais: os oócitos não amadurecem direito. Reduza.':'Frio demais: a maturação fica lenta. Aumente.','warn')}}
-function enterMicro(){mode='micro';busy=true;markers.forEach(m=>{G.remove(m.a);G.remove(m.r)});markers=[];const s=q('#say');s.className='say out';
+function enterMicro(){mode='micro';busy=true;microEnd=1;markers.forEach(m=>{G.remove(m.a);G.remove(m.r)});markers=[];const s=q('#say');s.className='say out';
  q('#act').hidden=true;q('#edge').hidden=true;
  fade(()=>{q('#stage').classList.add('micro');hand.visible=false;S.environment=ENV0;build(tk.scene);world='micro';st.p=0;microT0=performance.now();microEnd=0;skipNow=0;q('#skip').hidden=!tk.skip})}
-function leaveMicro(){fade(()=>{q('#stage').classList.remove('micro');q('#skip').hidden=true;hand.visible=true;setCap(0);setFlash(0);mode='walk';buildLab();P.x=0;P.z=2.2;P.yaw=0;P.pitch=-.15;busy=false;
+function leaveMicro(){if(tk.scene==='emb')G2.embReady=1;fade(()=>{q('#stage').classList.remove('micro');q('#skip').hidden=true;hand.visible=true;setCap(0);setFlash(0);mode='walk';buildLab();P.x=0;P.z=2.2;P.yaw=0;P.pitch=-.15;busy=false;
  if(heldKind==='pipeta'){G2.gone.add('pipeta');holdItem(null)}if(tk.scene==='emb')G2.embReady=1;done()})}
 function fim(){mode='fim';on=true;q('#act').hidden=true;q('#joy').hidden=true;q('#edge').hidden=true;q('#say').className='say hide';const secs=Math.round((performance.now()-t0)/1000);
  q('#fimT').textContent=mis.t;q('#fimD').textContent=mis.end;q('#fimN').textContent=mis.tasks.length;q('#fimS').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
@@ -281,7 +281,7 @@ function edgeArrow(){const e=q('#edge'),ts=targets();if(mode!=='walk'||!ts.lengt
  e.hidden=false;e.style.transform=`translate(${cx+dx*s}px,${cy+dy*s+25}px)`;e.firstElementChild.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`}
 function tick(t){if(!on)return;const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
  tw=tw.filter(o=>{o.t+=dt;const k=Math.min(1,o.t/o.dur);o.fn(k);if(k>=1){o.end&&o.end();return false}return true});
- if(mode==='micro'){if(!microEnd){st.p=skipNow?1:Math.min(1,(performance.now()-microT0)/tk.dur);if(st.p>=1){microEnd=1;q('#skip').hidden=true;setTimeout(leaveMicro,1300)}}return}
+ if(mode==='micro'){if(!microEnd){st.p=skipNow?1:Math.min(1,(performance.now()-microT0)/tk.dur);if(st.p>=1){microEnd=1;q('#skip').hidden=true;const mt=tk;setTimeout(()=>{if(mode==='micro'&&tk===mt)leaveMicro()},1300)}}return}
  if(world==='campo'||world==='lab'){if(world==='campo'&&cows.length)cowAnim(cowGeo(),t,false)}
  if(mode==='walk'||mode==='fim'){
   let f=(keys.f?1:0)-(keys.b?1:0)-joy.y,s=(keys.r?1:0)-(keys.l?1:0)+joy.x;const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
