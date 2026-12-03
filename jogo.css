@@ -1,0 +1,105 @@
+/* Santo Rebanho — interface do jogo em primeira pessoa.
+   Cores: azul 3005 C (#0077c8), ciano 298 C (#41b6e6), verde 367 C (#a4d65e), texto azul-escuro (#0b2b45). */
+body[data-v="sim"]{background:#fff}
+body[data-v="sim"] main{max-width:1180px;padding:12px 16px 24px}
+body[data-v="sim"] .top{padding-bottom:10px}
+#sim .top2{margin:10px 0 10px}
+#sim .stage{height:calc(100svh - 150px);min-height:440px;max-height:860px;border-radius:24px;background:#dfeef6;border:1px solid #d8e6ef;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#sim .chip{top:auto;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.86);color:#0b2b45;border-color:#d8e6ef;white-space:nowrap}
+.hud[hidden]{display:none!important}
+
+/* instrução voando */
+.sayw{position:absolute;left:12px;right:12px;top:14px;display:flex;justify-content:center;pointer-events:none;z-index:4}
+.say{max-width:460px;will-change:transform}
+.say.in{animation:sayIn .62s cubic-bezier(.2,1.25,.35,1) both}
+.say.out{animation:sayOut .5s cubic-bezier(.5,0,.8,.3) both}
+.say.hide{visibility:hidden}
+.say-f{position:relative;background:#fff;color:#0b2b45;border-radius:22px;padding:13px 20px 15px;box-shadow:0 14px 34px -14px rgba(6,40,70,.45),0 2px 6px rgba(6,40,70,.08);animation:flo 4.2s ease-in-out infinite}
+.say-f::after{content:"";position:absolute;left:34px;bottom:-9px;width:20px;height:20px;background:#fff;transform:rotate(45deg);border-radius:4px;box-shadow:6px 6px 10px -6px rgba(6,40,70,.25)}
+.say small{display:flex;align-items:center;gap:8px;font:600 12px/1.2 "Inter",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0a7fb5;margin-bottom:4px}
+.say small i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#41b6e6;box-shadow:12px 0 0 #a4d65e,24px 0 0 #0077c8;margin-right:26px}
+.say b{display:block;font:800 clamp(18px,4.6vw,22px)/1.22 "Inter",system-ui,sans-serif;letter-spacing:-.02em}
+.say span{display:block;font:400 14.5px/1.4 "Inter",system-ui,sans-serif;color:#4a6377;margin-top:4px}
+.say.ok .say-f{box-shadow:0 0 0 3px #a4d65e,0 14px 34px -14px rgba(6,40,70,.45)}
+.say.ok b::before{content:"✓ ";color:#4a8a1c}
+@keyframes sayIn{from{transform:translateX(115vw) rotate(9deg)}to{transform:none}}
+@keyframes sayOut{to{transform:translateX(-120vw) rotate(-9deg);opacity:.6}}
+@keyframes flo{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-5px) rotate(.5deg)}}
+
+/* avisos curtos */
+.toast{position:absolute;left:50%;bottom:120px;transform:translate(-50%,20px);opacity:0;z-index:5;pointer-events:none;background:#fff;color:#0b2b45;border-radius:999px;padding:10px 18px 10px 14px;font:600 14.5px/1.3 "Inter",system-ui,sans-serif;box-shadow:0 12px 28px -12px rgba(6,40,70,.45);display:flex;gap:10px;align-items:center;max-width:min(92%,480px);transition:transform .35s cubic-bezier(.2,1.2,.4,1),opacity .25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast::before{content:"✓";flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#a4d65e;color:#16340a;font-weight:800}
+.toast.warn::before{content:"!";background:#ffd27a;color:#5a3a00}
+.toast.info::before{content:"";background:#41b6e6;width:12px;height:12px;margin:0 6px}
+
+/* botão de ação */
+.act{position:absolute;right:18px;bottom:22px;z-index:5;width:92px;height:92px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#5cc8f0,#0a86c9);color:#fff;font:800 15px/1.1 "Inter",system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 26px -8px rgba(0,80,140,.7),inset 0 -4px 0 rgba(0,0,0,.12);touch-action:none;display:grid;place-items:center;text-align:center;animation:pulse 1.6s ease-in-out infinite}
+.act[hidden]{display:none}
+.act svg{position:absolute;inset:-6px;width:104px;height:104px;transform:rotate(-90deg);pointer-events:none}
+.act svg circle{fill:none;stroke:#a4d65e;stroke-width:6;stroke-linecap:round;stroke-dasharray:301.6;stroke-dashoffset:301.6}
+.act kbd{display:block;font:600 11px "Inter",system-ui,sans-serif;opacity:.85;margin-top:3px}
+.act:active{transform:scale(.96)}
+.act:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes pulse{0%,100%{box-shadow:0 10px 26px -8px rgba(0,80,140,.7),0 0 0 0 rgba(65,182,230,.55)}50%{box-shadow:0 10px 26px -8px rgba(0,80,140,.7),0 0 0 12px rgba(65,182,230,0)}}
+
+/* joystick (toque) */
+.joy{position:absolute;left:18px;bottom:22px;z-index:5;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;box-shadow:0 6px 16px -6px rgba(6,40,70,.6)}
+
+/* seta para fora da tela */
+.edge{position:absolute;left:0;top:0;z-index:4;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#0a86c9;display:grid;place-items:center;box-shadow:0 8px 20px -8px rgba(0,60,110,.8);pointer-events:none}
+.edge svg{width:24px;height:24px}
+
+/* ajuda de controles */
+.ctrl{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:3;background:rgba(11,43,69,.72);color:#fff;border-radius:999px;padding:7px 14px;font:500 13px/1.3 "Inter",system-ui,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .6s}
+.ctrl.off{opacity:0}
+
+/* painel de temperatura */
+.tpanel{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:6;width:min(92%,380px);background:#fff;color:#0b2b45;border-radius:22px;padding:16px 18px;box-shadow:0 16px 40px -16px rgba(6,40,70,.55);font-family:"Inter",system-ui,sans-serif}
+.tpanel p{margin:0;font-size:13px;color:#4a6377;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.tpanel output{display:block;font:800 34px/1.1 "Inter",system-ui,sans-serif;color:#0077c8;margin:4px 0}
+.tpanel input{width:100%;accent-color:#0a86c9;margin:6px 0 12px}
+.tpanel button{width:100%;min-height:48px;border:0;border-radius:14px;background:#1679bd;color:#fff;font:700 16px "Inter",system-ui,sans-serif;cursor:pointer}
+
+.skip{position:absolute;right:14px;top:14px;z-index:6;border:0;border-radius:999px;background:#fff;color:#0b2b45;font:600 14px "Inter",system-ui,sans-serif;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(6,40,70,.5)}
+.stage.micro::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 41%,rgba(3,14,24,.88) 47%,#030e18 60%)}
+.stage.micro .cap{z-index:3}
+.fade{position:absolute;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
+.fade.on{opacity:1}
+
+/* tela final */
+.fim{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);overflow:hidden;animation:fimIn .5s ease both}
+.fim[hidden]{display:none}
+.fim-dots{position:absolute;inset:0;pointer-events:none}
+.fim-dots i{position:absolute;bottom:-60px;border-radius:50%;animation:sobe linear infinite}
+.fim-card{position:relative;width:min(100%,460px);background:#fff;border-radius:28px;padding:30px 26px 24px;text-align:center;color:#0b2b45;box-shadow:0 30px 60px -28px rgba(6,40,70,.55);font-family:"Inter",system-ui,sans-serif;animation:pop .6s .15s cubic-bezier(.2,1.3,.4,1) both}
+.fim-badge{width:96px;height:96px;margin:-78px auto 10px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 14px 30px -14px rgba(6,40,70,.6)}
+.fim-badge svg{width:70px;height:70px}
+.fim-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4a8a1c}
+.fim h2{margin:6px 0 8px;font:800 clamp(26px,6vw,32px)/1.1 "Inter",system-ui,sans-serif;letter-spacing:-.03em;color:#0b2b45}
+.fim-d{margin:0 0 16px;color:#4a6377;font-size:15.5px;line-height:1.5}
+.fim-st{display:flex;justify-content:center;gap:10px;margin-bottom:20px}
+.fim-st span{background:#f0f8fc;border-radius:14px;padding:8px 14px;font-size:13px;color:#4a6377}
+.fim-st b{display:block;font-size:20px;color:#0077c8}
+.fim-go{display:block;min-height:56px;line-height:56px;border-radius:16px;background:#1679bd;color:#fff;text-decoration:none;font-weight:700;font-size:17px;box-shadow:0 5px 0 #0d5c93}
+.fim-go:hover{background:#156fae}
+.fim-site{display:block;margin:8px 0 14px;font-size:13px;color:#4a6377}
+.fim-bk{width:100%;min-height:52px;border-radius:16px;border:1.5px solid #cfe3ee;background:#fff;color:#0b2b45;font:700 16px "Inter",system-ui,sans-serif;cursor:pointer}
+.fim-bk:hover{border-color:#41b6e6;background:#f6fcfe}
+.fim-go:focus-visible,.fim-bk:focus-visible,.skip:focus-visible,.tpanel button:focus-visible{outline:3px solid #41b6e6;outline-offset:3px}
+@keyframes fimIn{from{opacity:0}}
+@keyframes pop{from{transform:translateY(40px) scale(.92);opacity:0}}
+@keyframes sobe{to{transform:translateY(-120vh) rotate(160deg)}}
+@media (max-width:600px){
+  #sim .stage{height:calc(100svh - 136px);border-radius:20px}
+  body[data-v="sim"] main{padding:10px 10px 16px}
+  .act{width:84px;height:84px;right:14px;bottom:18px}
+  .act svg{width:96px;height:96px}
+  .joy{left:14px;bottom:18px;width:116px;height:116px}
+  .toast{bottom:150px}
+  .ctrl{bottom:150px;white-space:normal;text-align:center;width:max-content;max-width:78%}
+  .say-f{padding:11px 16px 13px}
+  .say span{font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){.say.in,.say.out,.say-f,.act,.fim,.fim-card,.fim-dots i{animation:none}}
