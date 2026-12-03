@@ -125,9 +125,16 @@ function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null
  if(kind==='tubo'){held.position.set(-.004,-.035,-.07);held.scale.setScalar(.6)}held.traverse(o=>{o.castShadow=false;o.frustumCulled=false});lin(held);hand.userData.hd.add(held)}
 
 /* ---------- vacas ---------- */
+/* textura da vaca suavizada (sem o relevo granulado que gerava "quadradinhos") */
+let COWT=null;function cowTex(){if(COWT)return COWT;const c=document.createElement('canvas');c.width=c.height=1024;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;COWT=t;
+ const im=new Image();im.onload=()=>{c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.filter='blur('+Math.max(1.5,im.width/700)+'px)';x.drawImage(im,0,0);x.filter='none';x.globalAlpha=.35;x.drawImage(im,0,0);t.needsUpdate=true};im.src=CW.d;return t}
+/* olho simples e brilhante, sem cílios */
+const EYEM=M(0x1c130d,{roughness:.35,clearcoat:.6,clearcoatRoughness:.2,envMapIntensity:.15});EYEM.color.convertSRGBToLinear();const EYEH=new THREE.MeshBasicMaterial({color:0xffffff});
+function cowEye(s){const root=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.036,24,18),EYEM);b.scale.set(.8,1,1);root.add(b);
+ const hl=new THREE.Mesh(new THREE.SphereGeometry(.0075,10,8),EYEH);hl.position.set(.012,.012,s*.028);root.add(hl);return{m:root,up:new THREE.Object3D()}}
 function makeCow(x,z,ry,thin){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);const b=new THREE.Group();g.add(b);if(thin)b.scale.set(1,.97,.74);
- const cm=new THREE.Mesh(cowGeo(),new THREE.MeshStandardMaterial({map:tex('d',1),bumpMap:tex('b'),bumpScale:.8,roughness:.97,metalness:0,envMapIntensity:.42}));cm.castShadow=cm.receiveShadow=true;cm.frustumCulled=false;b.add(cm);
- [-1,1].forEach(s=>{const e=makeEye(s);e.m.position.set(1.4,1.44,s*.128);b.add(e.m);EYES.push({m:e.m,up:e.up,x:1.4,y:1.44,z:s*.128})});
+ const cm=new THREE.Mesh(cowGeo(),new THREE.MeshStandardMaterial({map:cowTex(),roughness:.95,metalness:0,envMapIntensity:.42}));cm.castShadow=cm.receiveShadow=true;cm.frustumCulled=false;b.add(cm);
+ [-1,1].forEach(s=>{const e=cowEye(s);e.m.position.set(1.4,1.44,s*.128);b.add(e.m);EYES.push({m:e.m,up:e.up,x:1.4,y:1.44,z:s*.128})});
  const ra=new THREE.Object3D();ra.position.set(-1.3,1.0,0);g.add(ra);g.userData.rear=ra;return g}
 function fadeOut(g,dur){const ms=[];g.traverse(o=>{if(o.material){o.material.transparent=true;ms.push(o.material)}});tween(dur,k=>ms.forEach(m=>m.opacity=1-k),()=>{G.remove(g)})}
 
@@ -212,7 +219,7 @@ function buildLab(){clearG();upd=()=>{};envLab();EYES=[];OBJ={};rects=[];circles
  plant(G,-1.6,2.32,-3.37,.55);
  /* quadro da marca acima do microscópio */
  const pst=canvasTex(512,320,x=>{x.fillStyle='#fffdf8';x.fillRect(0,0,512,320);[[150,165,70,'#0077c8'],[255,140,48,'#41b6e6'],[230,225,56,'#a4d65e']].forEach(c=>{x.fillStyle=c[3];x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()});
-  x.strokeStyle='#41b6e6';x.lineWidth=6;x.beginPath();x.arc(205,180,128,0,7);x.stroke();x.fillStyle='#0b2b45';x.font='800 34px Inter,sans-serif';x.fillText('Do campo',350,140);x.fillText('ao',350,182);x.fillText('laboratório',350,224)});
+  x.strokeStyle='#41b6e6';x.lineWidth=6;x.beginPath();x.arc(205,180,128,0,7);x.stroke();x.fillStyle='#0b2b45';let fs=34;do{x.font='800 '+fs+'px Inter,Segoe UI,sans-serif';fs--}while(x.measureText('laboratório').width>512-350-22&&fs>14);const lh=fs*1.25;['Do campo','ao','laboratório'].forEach((t,i)=>x.fillText(t,350,182-lh+i*lh))});
  const pf=mesh(new THREE.BoxGeometry(1.32,.86,.04),M(0xffffff,{map:woodTex(),roughness:.8}),.1,2.2,-3.47);const pp2=mesh(new THREE.PlaneGeometry(1.2,.75),new THREE.MeshBasicMaterial({map:pst.t,toneMapped:false}),.1,2.2,-3.445);pp2.castShadow=false;
  /* relógio e planta grande no canto */
  const ck=canvasTex(128,128,x=>{x.fillStyle='#fff';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#0b2b45';x.lineWidth=6;x.stroke();x.lineWidth=5;x.beginPath();x.moveTo(64,64);x.lineTo(64,26);x.moveTo(64,64);x.lineTo(92,72);x.stroke()});
@@ -242,10 +249,10 @@ function drawIncS(v){if(!incS)return;const x=incS.x,ok=Math.abs(v-38.5)<=.4;x.fi
 
 /* ---------- alvos e setas ---------- */
 function targets(){if(!tk)return[];if(tk.act==='choice')return cows.map((c,i)=>OBJ['sign:'+i]).filter(Boolean);const k=tk.act==='pick'?'item:'+tk.item:tk.tgt;return OBJ[k]?[OBJ[k]]:[]}
-const AM=()=>M(0x41b6e6,{emissive:0x1aa0dc,emissiveIntensity:.9,roughness:.3});
+const AMC=new THREE.Color(0x0a86c9).convertSRGBToLinear(),AM=()=>new THREE.MeshBasicMaterial({color:AMC,toneMapped:false});
 function setMarkers(){markers.forEach(m=>{G.remove(m.a);G.remove(m.r)});markers=[];if(mode!=='walk')return;targets().forEach(o=>{const a=new THREE.Group();G.add(a);
  const c=mesh(new THREE.ConeGeometry(.13,.28,24),AM(),0,0,0,a);c.rotation.x=Math.PI;c.castShadow=false;const s=mesh(new THREE.CylinderGeometry(.045,.045,.18,12),AM(),0,.22,0,a);s.castShadow=false;
- const r=mesh(new THREE.TorusGeometry(.55,.03,8,48),T(0x41b6e6,.75,{emissive:0x41b6e6,emissiveIntensity:.6}),0,0,0);r.rotation.x=Math.PI/2;r.castShadow=false;markers.push({a,r,o})})}
+ const r=mesh(new THREE.TorusGeometry(.55,.035,8,48),new THREE.MeshBasicMaterial({color:AMC,toneMapped:false,transparent:true,opacity:.9}),0,0,0);r.rotation.x=Math.PI/2;r.castShadow=false;markers.push({a,r,o})})}
 function near(){let best=null,bd=1e9;targets().forEach(o=>{const p=wp(o.o),d=Math.hypot(p.x-P.x,p.z-P.z);if(d<=o.r&&d<bd){bd=d;best=o}});return NOGL&&!best?targets()[0]||{}:best}
 
 /* ---------- interface ---------- */
