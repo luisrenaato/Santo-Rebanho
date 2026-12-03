@@ -14,6 +14,15 @@ O que mudou na Fase B
 - Transição em círculo ao abrir um processo; ícones lineares no lugar dos emojis; rótulo "Simulação simplificada" nas cenas.
 - Correções de texto: "Inovule o embrião"; removidos o link /contato/ e valores de equipamento sem fonte (MHz, CO2, UR).
 
+Abertura, missões e jogo em primeira pessoa
+- Abertura (só ao entrar ou recarregar a página): foto img/abertura.jpg, frase e botão "Vamos começar".
+- Seleção de missões em fundo branco: Produzir um embrião (PIV), Conduzir uma inseminação (IATF), Preparar uma receptora (TE).
+- Cada missão é jogada em primeira pessoa, com mão de luva. Arquivos: jogo.js (lógica) e jogo.css (interface).
+- Controles no computador: WASD ou setas para andar, Shift para correr, arrastar o mouse para olhar, E ou Espaço para interagir (segurar quando a instrução pedir).
+- Controles no celular: joystick à esquerda, arrastar a tela para olhar, botão de ação à direita.
+- Uma seta azul sobre o alvo (e na borda da tela, quando ele está fora de vista) indica o próximo passo. As instruções entram e saem da tela em balões.
+- Ao concluir, uma tela final traz o link para santorebanho.com e o botão para voltar às missões.
+
 Pendências (ver diagnóstico)
 - Validar com a equipe técnica os tempos, temperaturas, a progressão de células por dia e os protocolos.
 - Logotipo oficial, HEX da marca, licenças das fontes, do modelo da casa e da vaca.
