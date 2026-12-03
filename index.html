@@ -285,7 +285,7 @@ let INC=null;
 function drawInc(){if(!INC)return;const v=st.temp.toFixed(1);if(INC.l===v)return;INC.l=v;const x=INC.x,ok=Math.abs(st.temp-38.5)<=.4;
 x.fillStyle='#03130d';x.fillRect(0,0,256,96);x.fillStyle=ok?'#7cf3a0':'#ffb86b';x.font='bold 40px monospace';x.fillText(v.replace('.',',')+' °C',14,50);
 x.fillStyle='#9ac';x.font='16px monospace';x.fillText('INCUBADORA',14,82);INC.t.needsUpdate=true}
-function cartUS(){const g=new THREE.Group();g.position.set(-3.2,0,1.5);g.rotation.y=.55;rig.add(g);
+const CART=[-2.95,1.37];function cartUS(){const g=new THREE.Group();g.position.set(CART[0],0,CART[1]);g.rotation.y=.6;g.scale.setScalar(1.2);rig.add(g);
 const dk=M(0x2a2e33,{roughness:.5}),wh=M(0xe9ecee,{roughness:.4}),bk=M(0x15171a,{roughness:.6});
 mesh(new THREE.BoxGeometry(.8,.1,.6),dk,0,.28,0,g);mesh(Cy(.03,.03,.9,12),dk,0,.78,-.1,g);
 [[-.33,-.22],[.33,-.22],[-.33,.22],[.33,.22]].forEach(c=>{const w=mesh(Cy(.06,.06,.05,16),bk,c[0],.06,c[1],g);w.rotation.x=Math.PI/2});
@@ -318,8 +318,8 @@ if(em){mesh(new THREE.BoxGeometry(.6,.3,.42),M(0x2e8b57,{roughness:.5}),-3.3,.15
 else{mesh(Cy(.3,.3,.75,32),stl,-3.3,.375,1.4,rig);mesh(Cy(.12,.12,.12,20),stl,-3.3,.81,1.4,rig);mesh(Cy(.14,.14,.05,20),bl,-3.3,.895,1.4,rig)}}
 return t=>{const p=st.p,ins=kind==='opu'?ss3(0,.25,p):kind==='us'?ss3(0,.4,p):ss3(0,.8,p);P.position.x=-4.2+(x1+4.2)*ins;
 if(Math.abs(P.position.x-last)>.003){last=P.position.x;const px=P.position.x;
-if(kind==='opu'){tb=link(tb,[[px-1.95,yH+.11,0],[px-2.2,yH+.4,-.2],[-3.0,1.55,-.7],[-3.3,1.3,-1.15]],.012,pk);cb=link(cb,[[px-2.22,yH+.03,0],[px-2.5,yH-.15,.5],[-3.0,.9,1.2],[-3.2,.55,1.5]],.014,bk)}
-else if(kind==='us')cb=link(cb,[[px-1.42,yH,0],[px-1.7,yH-.3,.5],[-3.0,.9,1.2],[-3.2,.55,1.5]],.014,bk)}
+if(kind==='opu'){tb=link(tb,[[px-1.95,yH+.11,0],[px-2.2,yH+.4,-.2],[-3.0,1.55,-.7],[-3.3,1.3,-1.15]],.012,pk);cb=link(cb,[[px-2.22,yH+.03,0],[px-2.5,yH-.15,.5],[CART[0]+.2,.9,CART[1]-.3],[CART[0],.55,CART[1]]],.014,bk)}
+else if(kind==='us')cb=link(cb,[[px-1.42,yH,0],[px-1.7,yH-.3,.5],[CART[0]+.2,.9,CART[1]-.3],[CART[0],.55,CART[1]]],.014,bk)}
 if(kind==='opu'){const on=p>.27&&p<.98,c=tb.userData.c;for(let i=0;i<24;i++){c.getPoint(((i/24)+t*.55)%1,_v);_d.position.copy(_v);_d.scale.setScalar(on?1:.0001);_d.updateMatrix();fl.setMatrixAt(i,_d.matrix)}
 fl.instanceMatrix.needsUpdate=true;ndl.scale.y=Math.max(.001,ss3(.25,.4,p));ndl.position.x=.25*ndl.scale.y;lq.scale.y=.03+.97*ss3(.27,1,p);cc.forEach(o=>o.visible=p>.85);drawUS(mon,'opu',p,t)}
 else if(kind==='us')drawUS(mon,'us',p,t);
@@ -399,7 +399,7 @@ function bCow(pr,em){
 pasture();CS={ph:0,al:0,a:-.25,x:0,z:0,lt:0,bob:0};CF.x=CF.z=CF.a=0;rig=new THREE.Group();G.add(rig);cw=new THREE.Group();rig.add(cw);
 const cm=new THREE.Mesh(cowGeo(),new THREE.MeshStandardMaterial({map:tex('d',1),bumpMap:tex('b'),bumpScale:2.5,roughness:.8,metalness:0}));cm.castShadow=cm.receiveShadow=true;cw.add(cm);
 EYES=[];[-1,1].forEach(s=>{const e=makeEye(s);e.m.position.set(1.4,1.44,s*.128);cw.add(e.m);EYES.push({m:e.m,up:e.up,x:1.4,y:1.44,z:s*.128})});
-const TT=cur.steps[si].t,kind=/Aspira/.test(TT)?'opu':/Inseminação/.test(TT)?'ai':/Diagn/.test(TT)?'us':/Inove|Transfer/.test(TT)?'tr':(['hold','tap'].includes(cur.steps[si].a.k)?'ai':null),need=!!kind,walk=!need;let pf=null;if(need){pf=equip(kind)}if(0){const p=new THREE.Group();rig.add(p);
+const TT=cur.steps[si].t,kind=/Aspira/.test(TT)?'opu':/Inseminação/.test(TT)?'ai':/Diagn/.test(TT)?'us':/Inove|Transfer/.test(TT)?'tr':(['hold','tap'].includes(cur.steps[si].a.k)?'ai':null),need=!!kind,walk=!need;let pf=null;if(need){pf=equip(kind);setCam([-1.1,1.9,6.4,-1.1,.9,0])}if(0){const p=new THREE.Group();rig.add(p);
 const r=mesh(Cy(.04,.04,2.2,16),M(em?0xffffff:0xc9d2da,{metalness:em?0:.9,roughness:.2,clearcoat:1}),-1.1,0,0,p);r.rotation.z=Math.PI/2;
 mesh(new THREE.BoxGeometry(.5,.3,.26),M(0x1b4f8c,{roughness:.4}),-2.3,0,0,p);
 let e;if(em){e=mesh(Sp(.1),GL,0,0,0,p)}p.position.set(-4.2,1.1,0);
@@ -491,9 +491,9 @@ const co=ss3(6.1,7,tt)*.38;cav.visible=co>.01;cav.material.opacity=co;eG.rotatio
 const day=Math.min(7,Math.floor(tt+1e-6));setCap('Dia '+day+' de 7',names[day]);prt(t)}}
 const cams={cow:[0,1.6,5,0,.9,0],tr:[0,1.6,5,0,.9,0],dish:[0,2.9,3.7,0,.3,0],fiv:[0,1.1,3.6,0,.45,0],emb:[0,2,5,0,1.4,0]};
 const CF={x:0,z:0,a:0};
-const V={ty:1,az:0,el:.2,d:6,d0:6,az0:0,el0:.2};
-function setCam(c){const dx=c[0]-c[3],dy=c[1]-c[4],dz=c[2]-c[5];V.d=V.d0=Math.hypot(dx,dy,dz);V.az=V.az0=Math.atan2(dx,dz);V.el=V.el0=Math.asin(dy/V.d);V.ty=c[4]}
-function applyCam(){const c=CIN?CIN(st.p):null,az=V.az+CF.a+(c?c.az:0),el=Math.max(-.05,Math.min(1.45,V.el+(c?c.el:0))),d=V.d*(c?c.d:1),ty=V.ty+(c?c.ty:0);C.position.set(CF.x+Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d,CF.z+Math.cos(az)*Math.cos(el)*d);C.lookAt(CF.x,ty,CF.z)}
+const V={tx:0,tz:0,ty:1,az:0,el:.2,d:6,d0:6,az0:0,el0:.2};
+function setCam(c){const dx=c[0]-c[3],dy=c[1]-c[4],dz=c[2]-c[5];V.d=V.d0=Math.hypot(dx,dy,dz);V.az=V.az0=Math.atan2(dx,dz);V.el=V.el0=Math.asin(dy/V.d);V.tx=c[3];V.ty=c[4];V.tz=c[5]}
+function applyCam(){const c=CIN?CIN(st.p):null,az=V.az+CF.a+(c?c.az:0),el=Math.max(-.05,Math.min(1.45,V.el+(c?c.el:0))),d=V.d*(c?c.d:1)*Math.max(1,1.45/(C.aspect||1)),ty=V.ty+(c?c.ty:0),tx=CF.x+V.tx,tz=CF.z+V.tz;C.position.set(tx+Math.sin(az)*Math.cos(el)*d,ty+Math.sin(el)*d,tz+Math.cos(az)*Math.cos(el)*d);C.lookAt(tx,ty,tz)}
 {const cv=$('#cv'),ps=new Map();let pd=0;const dist=()=>{const a=[...ps.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]);pd=ps.size===2?dist():0});
 cv.addEventListener('pointermove',e=>{if(!ps.has(e.pointerId))return;const o=ps.get(e.pointerId);
