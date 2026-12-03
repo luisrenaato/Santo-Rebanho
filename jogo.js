@@ -78,19 +78,38 @@ function sign(txt,par,x,y,z,ry,w){w=w||1.25;const h=w*.46,g=new THREE.Group();g.
 /* o motor trata cores hex como lineares; converte para que a cor exibida seja a escolhida */
 function lin(root){root.traverse(o=>{const m=o.material;if(!m||m===GL||m.isMeshBasicMaterial||m.map||m.userData.lin)return;m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();m.userData.lin=1})}
 /* ---------- mão com luva (primeira pessoa) ---------- */
+/* cápsula lisa ao longo de -z: base com raio r1, ponta com raio r2 */
+function capsule(r1,r2,len,m,par){const p=[],n=6;for(let i=0;i<=n;i++){const a=-Math.PI/2+i/n*Math.PI/2;p.push(new THREE.Vector2(Math.max(1e-4,Math.cos(a)*r1),Math.sin(a)*r1))}
+ for(let i=0;i<=n;i++){const a=i/n*Math.PI/2;p.push(new THREE.Vector2(Math.max(1e-4,Math.cos(a)*r2),len+Math.sin(a)*r2))}
+ const g=new THREE.LatheGeometry(p,18);g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);par.add(o);return o}
+/* mão direita aberta, palma para baixo, dedos juntos e esticados (fecham ao segurar um material) */
 function makeHand(){const h=new THREE.Group();C.add(h);if(!C.parent)S.add(C);
  const gm=M(0x4aa6e6,{roughness:.45,clearcoat:.4,clearcoatRoughness:.35,envMapIntensity:.5}),coat=M(0xf1f4f6,{roughness:.9,envMapIntensity:.5});
- const sl=mesh(Cy(.042,.05,.3,24),coat,0,-.008,.25,h);sl.rotation.x=Math.PI/2;
- const cf=mesh(Cy(.034,.04,.08,24),gm,0,-.004,.07,h);cf.rotation.x=Math.PI/2;
- const pm=mesh(Sp(1,24,16),gm,0,0,-.035,h);pm.scale.set(.046,.02,.062);
- [[-.03,.068,-.25],[-.011,.078,-.15],[.009,.075,-.1],[.027,.062,-.04]].forEach(f=>{const g=new THREE.Group();g.position.set(f[0],.002,-.085);g.rotation.set(-.38,0,f[2]*.4);h.add(g);
-  const a=mesh(Cy(.0095,.0092,f[1]*.55,12),gm,0,0,-f[1]*.27,g);a.rotation.x=Math.PI/2;const k=new THREE.Group();k.position.z=-f[1]*.55;k.rotation.x=-.35;g.add(k);
-  const b=mesh(Cy(.0088,.0085,f[1]*.45,12),gm,0,0,-f[1]*.22,k);b.rotation.x=Math.PI/2;mesh(Sp(.0088,12,10),gm,0,0,-f[1]*.45,k);mesh(Sp(.0096,12,10),gm,0,0,0,g)});
- const th=new THREE.Group();th.position.set(-.045,-.004,-.03);th.rotation.set(-.2,.75,.25);h.add(th);
- const t1=mesh(Cy(.011,.01,.055,12),gm,0,0,-.027,th);t1.rotation.x=Math.PI/2;mesh(Sp(.0102,12,10),gm,0,0,-.055,th);
+ const hd=new THREE.Group();h.add(hd);
+ /* palma: contorno de mão achatado, com bordas arredondadas */
+ const s=new THREE.Shape();s.moveTo(-.031,0);s.lineTo(.031,0);s.quadraticCurveTo(.042,.003,.042,.028);s.lineTo(.043,.079);s.quadraticCurveTo(.042,.091,.03,.092);
+ s.lineTo(-.031,.092);s.quadraticCurveTo(-.044,.091,-.044,.074);s.lineTo(-.04,.024);s.quadraticCurveTo(-.039,.002,-.031,0);
+ const pg=new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelThickness:.008,bevelSize:.0075,bevelSegments:5,curveSegments:12});pg.translate(0,0,-.006);pg.rotateX(-Math.PI/2);pg.computeVertexNormals();
+ const pm=new THREE.Mesh(pg,gm);hd.add(pm);
+ const th0=mesh(Sp(1,20,14),gm,-.026,-.005,-.032,hd);th0.scale.set(.02,.011,.033);
+ /* dedos: indicador, médio, anelar e mínimo, encostados um no outro */
+ const F=[[-.029,.074,.0098,.03],[-.0097,.082,.01,0],[.0097,.077,.0097,-.02],[.0288,.062,.0088,-.05]],fj=[];
+ F.forEach(f=>{const g=new THREE.Group();g.position.set(f[0],0,-.088);g.rotation.y=f[3]*.18;hd.add(g);const L=f[1],r=f[2],js=[g];
+  const l1=L*.46,l2=L*.3,l3=L*.24;capsule(r,r*.96,l1,gm,g);const k1=new THREE.Group();k1.position.z=-l1;g.add(k1);capsule(r*.96,r*.9,l2,gm,k1);
+  const k2=new THREE.Group();k2.position.z=-l2;k1.add(k2);capsule(r*.9,r*.82,l3,gm,k2);js.push(k1,k2);fj.push(js)});
+ /* polegar ao lado do indicador */
+ const tg=new THREE.Group();tg.position.set(-.036,-.006,-.026);tg.rotation.set(-.05,.62,.35);hd.add(tg);capsule(.0115,.0105,.04,gm,tg);
+ const tk2=new THREE.Group();tk2.position.z=-.04;tk2.rotation.y=-.18;tg.add(tk2);capsule(.0105,.0092,.034,gm,tk2);
+ /* punho da luva e manga do jaleco */
+ const cf=capsule(.032,.03,.075,gm,hd);cf.position.set(0,-.002,.075);cf.scale.set(1.15,.72,1);
+ const sl=mesh(Cy(.046,.054,.32,28),coat,0,-.004,.245,hd);sl.rotation.x=Math.PI/2;sl.scale.set(1.05,1,.82);
+ const rim=mesh(new THREE.TorusGeometry(.046,.006,10,32),coat,0,-.004,.088,hd);rim.scale.set(1.05,.82,1);
+ hd.rotation.set(.48,.42,-.22);
  h.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false});lin(h);
- h.userData.rest=new V3(.21,-.2,-.44);h.position.copy(h.userData.rest);h.rotation.set(.1,.28,-.16);return h}
-
+ h.userData={rest:new V3(.21,-.2,-.44),fj,tg,tk2,hd,curl:0};h.position.copy(h.userData.rest);return h}
+/* fecha os dedos em volta do material (k=0 aberta, k=1 segurando) */
+function poseHand(k){const u=hand.userData;u.fj.forEach((js,i)=>{js[0].rotation.x=-k*(.95+i*.06);js[1].rotation.x=-k*1.15;js[2].rotation.x=-k*.75});
+ u.tg.rotation.set(-.05-k*.35,.62-k*.4,.35+k*.2);u.tk2.rotation.x=-k*.5}
 /* materiais que o jogador pega: o eixo longo aponta para a frente (-z) */
 function item(kind){const g=new THREE.Group();g.userData.item=kind;const stl=M(0xd8dde3,{metalness:1,roughness:.22}),bl=M(0x0077c8,{roughness:.4}),wh=M(0xf4f6f7,{roughness:.35}),bk=M(0x1b1d20,{roughness:.5});
  const rod=(r1,r2,l,m,z,y)=>{const o=mesh(Cy(r1,r2,l,14),m,0,y||0,z,g);o.rotation.x=Math.PI/2;return o};
@@ -103,8 +122,8 @@ function item(kind){const g=new THREE.Group();g.userData.item=kind;const stl=M(0
  else if(kind==='transdutor'){mesh(new THREE.BoxGeometry(.04,.035,.17),bk,0,0,.04,g);const hd=mesh(Sp(.035,16,12),M(0x9aa3ab,{roughness:.4}),0,0,-.06,g);hd.scale.set(1,.7,.8)}
  else if(kind==='palheta'){rod(.0045,.0045,.28,T(0xeaf6ff,.5,{roughness:.05}),-.06);mesh(Sp(.009,12,8),GL,0,0,-.17,g);rod(.006,.006,.03,M(0xf2c230),.09)}
  return g}
-function holdItem(kind){if(held){hand.remove(held);held=null}heldKind=kind;if(!kind)return;held=item(kind);held.position.set(-.005,-.022,-.07);held.rotation.set(-.08,-.05,0);
- if(kind==='tubo'){held.rotation.set(0,0,0);held.position.set(-.01,.02,-.08)}held.traverse(o=>{o.castShadow=false;o.frustumCulled=false});lin(held);hand.add(held)}
+function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null}heldKind=kind;if(!kind)return;held=item(kind);held.position.set(-.004,-.03,-.075);held.rotation.set(0,0,0);
+ if(kind==='tubo'){held.position.set(-.004,-.035,-.07)}held.traverse(o=>{o.castShadow=false;o.frustumCulled=false});lin(held);hand.userData.hd.add(held)}
 
 /* ---------- vacas ---------- */
 function makeCow(x,z,ry,thin){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);const b=new THREE.Group();g.add(b);if(thin)b.scale.set(1,.97,.74);
@@ -134,7 +153,7 @@ function fieldTable(){const g=new THREE.Group();g.position.set(-2.6,0,3.3);g.rot
  const its=mis.items.filter(k=>!G2.gone.has(k)&&heldKind!==k),xs=[-.55,0,.55];
  its.forEach((k,i)=>{const hd=new THREE.Group();hd.position.set(xs[i]||0,.925,0);g.add(hd);let y=.025;if(k==='palheta'){mesh(new THREE.BoxGeometry(.3,.18,.22),M(0x2e8b57,{roughness:.5}),0,.09,0,hd);y=.2}const it=item(k);it.position.set(0,y,0);it.rotation.y=Math.PI/2+.25;hd.add(it);OBJ['item:'+k]={o:hd,r:1.75,h:.6}});
  if(mis.cal){const c=new THREE.Group();c.position.set(.62,.92,-.25);c.rotation.y=-.2;g.add(c);calT=canvasTex(256,256,()=>{});drawCal();
-  mesh(new THREE.PlaneGeometry(.34,.34),new THREE.MeshBasicMaterial({map:calT.t,toneMapped:false}),0,.2,.012,c);mesh(new THREE.BoxGeometry(.37,.37,.02),M(0xffffff),0,.2,0,c);
+  const cm2=new THREE.MeshBasicMaterial({map:calT.t,toneMapped:false});mesh(new THREE.PlaneGeometry(.34,.34),cm2,0,.2,.012,c);mesh(new THREE.PlaneGeometry(.34,.34),cm2,0,.2,-.012,c).rotation.y=Math.PI;mesh(new THREE.BoxGeometry(.37,.37,.02),M(0xffffff),0,.2,0,c);
   OBJ.calendario={o:c,r:1.75,h:.75}}
  const p=wp(g);rects.push([p.x-.95,p.x+.95,p.z-.62,p.z+.62]);return g}
 function drawCal(){if(!calT)return;const x=calT.x;x.fillStyle='#fff';x.fillRect(0,0,256,256);x.fillStyle='#0077c8';x.fillRect(0,0,256,64);
@@ -293,10 +312,10 @@ function tick(t){if(!on)return;const dt=Math.min(.05,Math.max(0,t-lastT));lastT=
   if(tk&&tk.act==='hold'&&mon&&(tk.mode==='opu'||tk.mode==='us')&&(holding||st.p>0)&&st.p<1.01)drawUS(mon,tk.mode,st.p,t);
   if(tk&&tk.mode==='opu'&&cart){G2.tubeFill=Math.max(G2.tubeFill,st.p);const tb=OBJ['item:tubo'];if(tb&&tb.o.userData.liq)tb.o.userData.liq.scale.y=Math.max(.05,G2.tubeFill)}
   /* mão: balanço ao andar, gesto ao pegar e alcance durante o procedimento */
-  const r=hand.userData.rest,hh=.44*Math.tan(C.fov*Math.PI/360);r.set(Math.min(.2,hh*C.aspect*.6),-hh*.64,-.44);reach=lerp(reach,tk&&tk.act==='hold'&&holding&&near()?1:0,Math.min(1,dt*5));dip=Math.max(0,dip-dt*3.5);
+  const r=hand.userData.rest,hh=.44*Math.tan(C.fov*Math.PI/360);r.set(Math.min(.2,hh*C.aspect*.6),-hh*.64,-.44);reach=lerp(reach,tk&&tk.act==='hold'&&holding&&near()?1:0,Math.min(1,dt*5));dip=Math.max(0,dip-dt*3.5);const u=hand.userData;u.curl=lerp(u.curl,heldKind?1:0,Math.min(1,dt*7));poseHand(u.curl);
   let tx=r.x+Math.sin(P.bob*.5)*.012*mv,ty=r.y+Math.abs(Math.cos(P.bob*.5))*.01*mv-Math.sin(dip*Math.PI)*.06,tz=r.z-Math.sin(dip*Math.PI)*.08;
   if(reach>.01&&OBJ.rear){const lp=C.worldToLocal(wp(OBJ.rear.o));lp.clampLength(0,.85);tx=lerp(tx,lp.x*.55+.05,reach);ty=lerp(ty,lp.y*.55-.06,reach);tz=lerp(tz,Math.max(-.85,lp.z*.7),reach)}
-  hand.position.set(tx,ty,tz);
+  hand.position.set(tx,ty,tz);hand.scale.setScalar(C.aspect<.85?.78:1);
   markers.forEach((m,i)=>{const p=wp(m.o.o);m.a.position.set(p.x,p.y+m.o.h+.18+Math.sin(t*3+i)*.08,p.z);m.a.rotation.y=t*1.5;m.r.position.set(p.x,.04,p.z);const k=.85+.15*Math.sin(t*4+i);m.r.scale.set(k,k,k)});
   actUI();edgeArrow();
   if(P.moved&&!q('#ctrl').classList.contains('off')){P.moved=0;clearTimeout(tick.h);tick.h=setTimeout(()=>q('#ctrl').classList.add('off'),4500)}}}
