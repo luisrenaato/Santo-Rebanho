@@ -1,22 +1,28 @@
 /* Santo Rebanho — interface do jogo em primeira pessoa.
    Cores: azul 3005 C (#0077c8), ciano 298 C (#41b6e6), verde 367 C (#a4d65e), texto azul-escuro (#0b2b45). */
-body[data-v="sim"]{background:#fff}
-body[data-v="sim"] main{max-width:1180px;padding:12px 16px 24px}
-body[data-v="sim"] .top{padding-bottom:10px}
-#sim .top2{margin:10px 0 10px}
-#sim .stage{height:calc(100svh - 150px);min-height:440px;max-height:860px;border-radius:24px;background:#dfeef6;border:1px solid #d8e6ef;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
-#sim .chip{top:auto;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.86);color:#0b2b45;border-color:#d8e6ef;white-space:nowrap}
+/* missão em tela inteira: sem cabeçalho, sem bordas */
+body[data-v="sim"]{background:#0b2b45;overflow:hidden;overscroll-behavior:none}
+body[data-v="sim"] .top{display:none}
+body[data-v="sim"] main{max-width:none;padding:0;margin:0}
+#sim{position:fixed;inset:0;z-index:20}
+#sim .stage{position:absolute;inset:0;height:auto;min-height:0;max-height:none;border-radius:0;border:0;background:#cfe3ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#sim .top2{position:absolute;left:0;right:0;top:0;z-index:7;margin:0;padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 0 calc(12px + env(safe-area-inset-left,0px));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#sim .top2>*{pointer-events:auto}
+#sim #back{background:rgba(255,255,255,.92);color:#0b2b45;border-radius:999px;padding:9px 16px;min-height:40px;font:700 14.5px "Inter",system-ui,sans-serif;box-shadow:0 6px 18px -8px rgba(6,40,70,.5)}
+#sim #back:hover{background:#fff}
+#sim #kk{margin:0;background:rgba(11,43,69,.72);color:#fff;border-radius:999px;padding:8px 14px;font:700 13.5px "Inter",system-ui,sans-serif;letter-spacing:.02em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#sim .chip{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:rgba(255,255,255,.8);color:#0b2b45;border-color:transparent;white-space:nowrap;font-size:11px}
 .hud[hidden]{display:none!important}
 
 /* instrução voando */
-.sayw{position:absolute;left:12px;right:12px;top:14px;display:flex;justify-content:center;pointer-events:none;z-index:4}
+.sayw{position:absolute;left:12px;right:12px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;justify-content:center;pointer-events:none;z-index:4}
 .say{max-width:460px;will-change:transform}
 .say.in{animation:sayIn .62s cubic-bezier(.2,1.25,.35,1) both}
 .say.out{animation:sayOut .5s cubic-bezier(.5,0,.8,.3) both}
 .say.hide{visibility:hidden}
 .say-f{position:relative;background:#fff;color:#0b2b45;border-radius:22px;padding:13px 20px 15px;box-shadow:0 14px 34px -14px rgba(6,40,70,.45),0 2px 6px rgba(6,40,70,.08);animation:flo 4.2s ease-in-out infinite}
 .say-f::after{content:"";position:absolute;left:34px;bottom:-9px;width:20px;height:20px;background:#fff;transform:rotate(45deg);border-radius:4px;box-shadow:6px 6px 10px -6px rgba(6,40,70,.25)}
-.say small{display:flex;align-items:center;gap:8px;font:600 12px/1.2 "Inter",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0a7fb5;margin-bottom:4px}
+.say small{display:none;align-items:center;gap:8px;font:600 12px/1.2 "Inter",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0a7fb5;margin-bottom:4px}
 .say small i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#41b6e6;box-shadow:12px 0 0 #a4d65e,24px 0 0 #0077c8;margin-right:26px}
 .say b{display:block;font:800 clamp(18px,4.6vw,22px)/1.22 "Inter",system-ui,sans-serif;letter-spacing:-.02em}
 .say span{display:block;font:400 14.5px/1.4 "Inter",system-ui,sans-serif;color:#4a6377;margin-top:4px}
@@ -34,7 +40,7 @@ body[data-v="sim"] .top{padding-bottom:10px}
 .toast.info::before{content:"";background:#41b6e6;width:12px;height:12px;margin:0 6px}
 
 /* botão de ação */
-.act{position:absolute;right:18px;bottom:22px;z-index:5;width:92px;height:92px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#5cc8f0,#0a86c9);color:#fff;font:800 15px/1.1 "Inter",system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 26px -8px rgba(0,80,140,.7),inset 0 -4px 0 rgba(0,0,0,.12);touch-action:none;display:grid;place-items:center;text-align:center;animation:pulse 1.6s ease-in-out infinite}
+.act{position:absolute;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));z-index:5;width:92px;height:92px;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,#5cc8f0,#0a86c9);color:#fff;font:800 15px/1.1 "Inter",system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 26px -8px rgba(0,80,140,.7),inset 0 -4px 0 rgba(0,0,0,.12);touch-action:none;display:grid;place-items:center;text-align:center;animation:pulse 1.6s ease-in-out infinite}
 .act[hidden]{display:none}
 .act svg{position:absolute;inset:-6px;width:104px;height:104px;transform:rotate(-90deg);pointer-events:none}
 .act svg circle{fill:none;stroke:#a4d65e;stroke-width:6;stroke-linecap:round;stroke-dasharray:301.6;stroke-dashoffset:301.6}
@@ -44,7 +50,7 @@ body[data-v="sim"] .top{padding-bottom:10px}
 @keyframes pulse{0%,100%{box-shadow:0 10px 26px -8px rgba(0,80,140,.7),0 0 0 0 rgba(65,182,230,.55)}50%{box-shadow:0 10px 26px -8px rgba(0,80,140,.7),0 0 0 12px rgba(65,182,230,0)}}
 
 /* joystick (toque) */
-.joy{position:absolute;left:18px;bottom:22px;z-index:5;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:none}
+.joy{position:absolute;left:24px;bottom:30px;z-index:5;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:none}
 .joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;box-shadow:0 6px 16px -6px rgba(6,40,70,.6)}
 
 /* seta para fora da tela */
@@ -62,7 +68,7 @@ body[data-v="sim"] .top{padding-bottom:10px}
 .tpanel input{width:100%;accent-color:#0a86c9;margin:6px 0 12px}
 .tpanel button{width:100%;min-height:48px;border:0;border-radius:14px;background:#1679bd;color:#fff;font:700 16px "Inter",system-ui,sans-serif;cursor:pointer}
 
-.skip{position:absolute;right:14px;top:14px;z-index:6;border:0;border-radius:999px;background:#fff;color:#0b2b45;font:600 14px "Inter",system-ui,sans-serif;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(6,40,70,.5)}
+.skip{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:6;border:0;border-radius:999px;background:#fff;color:#0b2b45;font:600 14px "Inter",system-ui,sans-serif;padding:10px 16px;min-height:44px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(6,40,70,.5)}
 .stage.micro::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 41%,rgba(3,14,24,.88) 47%,#030e18 60%)}
 .stage.micro .cap{z-index:3}
 .fade{position:absolute;inset:0;z-index:8;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s}
@@ -91,15 +97,22 @@ body[data-v="sim"] .top{padding-bottom:10px}
 @keyframes fimIn{from{opacity:0}}
 @keyframes pop{from{transform:translateY(40px) scale(.92);opacity:0}}
 @keyframes sobe{to{transform:translateY(-120vh) rotate(160deg)}}
-@media (max-width:600px){
-  #sim .stage{height:calc(100svh - 136px);border-radius:20px}
-  body[data-v="sim"] main{padding:10px 10px 16px}
-  .act{width:84px;height:84px;right:14px;bottom:18px}
-  .act svg{width:96px;height:96px}
-  .joy{left:14px;bottom:18px;width:116px;height:116px}
-  .toast{bottom:150px}
-  .ctrl{bottom:150px;white-space:normal;text-align:center;width:max-content;max-width:78%}
-  .say-f{padding:11px 16px 13px}
-  .say span{font-size:13.5px}
-}
-@media (prefers-reduced-motion:reduce){.say.in,.say.out,.say-f,.act,.fim,.fim-card,.fim-dots i{animation:none}}
+/* celular: controles e textos compactos, mas confortáveis de ler e tocar */
+@media (max-width:760px){
+  .sayw{top:calc(62px + env(safe-area-inset-top,0px));left:10px;right:10px}
+  .say{max-width:100%}
+  .say-f{padding:9px 14px 11px;border-radius:18px}
+  .say-f::after{left:26px;width:16px;height:16px;bottom:-7px}
+  .say b{font-size:16px;line-height:1.25}
+  .say span{font-size:13px;line-height:1.38;margin-top:2px}
+  .act{width:70px;height:70px;font-size:13px;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+  .act svg{inset:-5px;width:80px;height:80px}
+  .act svg circle{stroke-width:7}
+  .joy{width:96px;height:96px;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+  .joy i{width:42px;height:42px;margin:-21px 0 0 -21px}
+  .toast{bottom:calc(128px + env(safe-area-inset-bottom,0px));font-size:13.5px;padding:8px 14px 8px 10px}
+  .ctrl{bottom:calc(128px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;width:max-content;max-width:78%;font-size:12.5px}
+  .tpanel{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  #sim #back{padding:8px 14px;min-height:38px;font-size:14px}
+  #sim #kk{font-size:13px;padding:7px 12px}
+}@media (prefers-reduced-motion:reduce){.say.in,.say.out,.say-f,.act,.fim,.fim-card,.fim-dots i{animation:none}}

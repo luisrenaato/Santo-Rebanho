@@ -92,12 +92,15 @@ input[type=range]{width:100%;accent-color:var(--g);margin:12px 0}
 /* ---------- Tela 2: seleção de missões (sempre clara) ---------- */
 body[data-v="home"]{background:#fff;color:#0b2b45}
 body[data-v="home"] .top,body[data-v="intro"] main{display:none}
-.mh{position:relative;height:132px;border-radius:24px;overflow:hidden;background:#3f6a52 url(img/abertura.jpg) center 38%/cover;display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin-top:4px}
-.mh::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,24,40,.5),rgba(6,24,40,0) 55%)}
-.mhl{position:relative}
+body[data-v="home"] main{max-width:none;padding:0}
+.mh{position:relative;height:clamp(250px,46vh,480px);overflow:hidden;background:#0a4650}
+.mhimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 38%}
+.mbody{position:relative;max-width:860px;margin:-64px auto 0;padding:0 20px 48px}
+.mh::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,30,38,.55) 0%,rgba(1,30,38,0) 32%,rgba(255,255,255,0) 50%,rgba(255,255,255,.55) 74%,#fff 100%)}
+.mhl{position:absolute;z-index:1;top:calc(18px + env(safe-area-inset-top,0px));left:max(20px,calc(50% - 410px))}
 .mhl img{height:42px;width:auto;display:block}
 .mc:focus-visible{outline:3px solid #41b6e6;outline-offset:3px}
-.mtt{font:800 clamp(30px,7vw,42px)/1.08 "Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.035em;color:#0b2b45;margin:28px 0 8px}
+.mtt{font:800 clamp(30px,7vw,42px)/1.08 "Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.035em;color:#0b2b45;margin:0 0 8px}
 .mld{color:#4a6377;margin:0 0 22px;max-width:52ch;font-weight:400}
 .mgrid{display:grid;gap:14px}
 .mc{display:flex;gap:16px;align-items:center;width:100%;min-height:92px;text-align:left;background:#fff;border:1.5px solid #d8eaf3;border-radius:22px;padding:16px 18px;color:#0b2b45;font:inherit;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s,background .2s;touch-action:manipulation}
@@ -105,14 +108,19 @@ body[data-v="home"] .top,body[data-v="intro"] main{display:none}
 .mc.cy:hover{border-color:#41b6e6;background:#f6fcfe}
 .mc.gr{border-color:#d9ecc4}
 .mc.gr:hover{border-color:#8cc653;background:#f8fcf3}
-.mi{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center}
+.mi{position:relative;flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center}
+.mi .ring{position:absolute;inset:-5px;width:72px;height:72px;transform:rotate(-90deg)}
+.mi .ring circle{fill:none;stroke-width:4;stroke-linecap:round}
+.mi .ring .rb{stroke:#e3eef4}
+.mi .ring .rf{stroke:#7cc242;stroke-dasharray:213.6;stroke-dashoffset:213.6;transition:stroke-dashoffset .8s ease}
+.mst{display:block;font-style:normal;font-size:13px;font-weight:600;margin-top:6px;color:#4a8a1c;min-height:1em}
 .mi svg{width:30px;height:30px}
 .cy .mi{background:#e6f6fd;color:#0a7fb5}
 .gr .mi{background:#edf7e1;color:#4a8a1c}
 .mc b{display:block;font:700 18px/1.25 "Inter","Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;color:#0b2b45}
 .mc small{display:block;color:#4a6377;font-size:14px;line-height:1.4;margin-top:3px;font-weight:400}
 .mnote{margin-top:26px;font-size:13px;color:#5b7183;max-width:62ch;font-weight:400}
-@media (min-width:760px){.mh{height:168px;padding:0 28px}.mhl img{height:52px}.mgrid{grid-template-columns:repeat(3,1fr)}.mc{flex-direction:column;align-items:flex-start;min-height:200px;padding:22px}.mc .mi{margin-bottom:8px}}
+@media (min-width:760px){.mhl img{height:52px}.mbody{margin-top:-84px}.mgrid{grid-template-columns:repeat(3,1fr)}.mc{flex-direction:column;align-items:flex-start;min-height:200px;padding:22px}.mc .mi{margin-bottom:8px}}
 @media (prefers-reduced-motion:reduce){.mc,.igo{transition:none}}
 </style>
 
@@ -130,14 +138,16 @@ body[data-v="home"] .top,body[data-v="intro"] main{display:none}
 <main>
 <header class="top"><div id="logoSlot" class="logo-slot empty" role="img" aria-label="Espaço reservado para o logotipo oficial da Santo Rebanho"><span>Logotipo oficial</span></div><span class="desc">Inteligência em reprodução bovina</span></header>
 <section id="home" hidden>
-<div class="mh"><div class="mhl" id="homeLogo"></div></div>
+<div class="mh"><img class="mhimg" src="img/abertura.jpg" alt=""><div class="mhl" id="homeLogo"></div></div>
+<div class="mbody">
 <h1 class="mtt">Escolha sua missão</h1>
 <p class="mld">Cada missão percorre um processo da reprodução bovina, etapa por etapa, em 3D.</p>
 <div class="mgrid" id="cards"></div>
 <p class="mnote">Simulação educativa e simplificada, feita para apresentar os processos. Etapas, prazos e valores reais são definidos pela equipe técnica da Santo Rebanho e ainda serão validados por ela.</p>
+</div>
 </section>
 <section id="sim" hidden>
-<div class="top2"><button class="link" id="back">← Voltar às missões</button><span class="k" id="kk"></span></div>
+<div class="top2"><button class="link" id="back">← Voltar</button><span class="k" id="kk"></span></div>
 <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Cena 3D da etapa atual. Arraste para girar; use a roda do mouse ou dois dedos para aproximar."></canvas><span class="chip">Simulação simplificada</span><div id="cap" class="cap" hidden><b id="capA"></b><span id="capB"></span></div><div id="flash" class="flash"></div>
 <div id="ld" class="ovl" hidden><i class="spin"></i><span>Carregando o ambiente 3D…</span></div>
 <div id="nogl" class="ovl" hidden><span>Não foi possível exibir o 3D neste dispositivo ou conexão. Você ainda pode percorrer as etapas.</span></div>
@@ -205,7 +215,7 @@ const EYET="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFB
 let R;try{R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true})}catch(e){window.__NOGL=1;window.THREE=window.__stub();R=window.__mk()}
 function ld(on){const e=$('#ld');if(e)e.hidden=!on;if(on)setTimeout(()=>ld(0),12000)}
 THREE.DefaultLoadingManager.onStart=()=>ld(1);THREE.DefaultLoadingManager.onLoad=()=>ld(0);
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.6:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
 const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(42,1,.1,100);
 const grad=(a,b)=>{const c=document.createElement('canvas');c.width=2;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,2,256);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t};
@@ -235,7 +245,7 @@ function paint(g,ox,oy,oz){const p=g.attributes.position,c=[];for(let i=0;i<p.co
 const cowM=()=>M(0xffffff,{vertexColors:true,roughness:.78,bumpMap:FUR,bumpScale:1.5});
 function ell(P,m,rx,ry,rz,x,y,z,r,px,py,pz){px=px||0;py=py||0;pz=pz||0;const g=new THREE.SphereGeometry(1,40,28);g.scale(rx,ry,rz);if(m.vertexColors){const q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),f=1+.03*Math.sin(x*7.1+y*5.3)*Math.cos(z*6.7+x*2.1)+.012*Math.sin(x*17+z*13)+.018*Math.sin(x*31+y*23)*Math.cos(z*29)+.01*Math.sin(x*53+z*47);q.setXYZ(i,x*f,y*f,z*f)}g.computeVertexNormals()}if(r)g.rotateZ(r);g.translate(x-px,y-py,z-pz);
 if(m.vertexColors)paint(g,px,py,pz);return mesh(g,m,0,0,0,P)}
-const SKYD=(()=>{const c=document.createElement('canvas');c.width=2;c.height=512;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);[[0,'#2f5f9e'],[.3,'#7fa3cf'],[.43,'#f2c8a2'],[.5,'#ffc27f'],[.52,'#e6d3a8'],[1,'#b9c79b']].forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,2,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+const SKYD=(()=>{const c=document.createElement('canvas');c.width=2;c.height=512;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,512);[[0,'#6fa8dc'],[.28,'#a8cdea'],[.42,'#f7e1c4'],[.49,'#ffdcae'],[.52,'#f0e2c2'],[1,'#cbd9a6']].forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,2,512);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
 const SUNT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,240,1)');g.addColorStop(.12,'rgba(255,230,170,.95)');g.addColorStop(.4,'rgba(255,170,90,.35)');g.addColorStop(1,'rgba(255,150,80,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
 function scenery(){
 const dome=new THREE.Mesh(new THREE.SphereGeometry(80,32,16),new THREE.MeshBasicMaterial({map:SKYD,side:THREE.BackSide,fog:false,depthWrite:false}));dome.renderOrder=-2;G.add(dome);
@@ -248,11 +258,11 @@ TR.length=0;[[8,-17,1.3,0],[14,-24,1.7,1],[-19,-27,1.9,2],[3,-31,1.5,3]].forEach
 let ENVG=null,EYETX=null;
 function clearG(){G.children.slice().forEach(o=>{G.remove(o);if(o===ENVG)return;o.traverse(x=>{if(x.geometry&&x.geometry!==COW)x.geometry.dispose();const m=x.material;if(m)(Array.isArray(m)?m:[m]).forEach(y=>{if(y.map&&y.map.isCanvasTexture)y.map.dispose();y.dispose()});if(x.isInstancedMesh)x.dispose()})})}
 function pasture(){if(ENVG){G.add(ENVG);return}
-const gt=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#2f4d1c';x.fillRect(0,0,256,256);
-for(let i=0;i<7000;i++){x.strokeStyle='hsl('+(80+Math.random()*30)+','+(40+Math.random()*30)+'%,'+(10+Math.random()*20)+'%)';x.lineWidth=1+Math.random()*1.5;const a=Math.random()*256,b=Math.random()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a+(Math.random()-.5)*6,b-4-Math.random()*10);x.stroke()}
+const gt=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#5b8a33';x.fillRect(0,0,256,256);
+for(let i=0;i<7000;i++){x.strokeStyle='hsl('+(78+Math.random()*30)+','+(40+Math.random()*25)+'%,'+(26+Math.random()*18)+'%)';x.lineWidth=1+Math.random()*1.5;const a=Math.random()*256,b=Math.random()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a+(Math.random()-.5)*6,b-4-Math.random()*10);x.stroke()}
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(36,36);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
-mesh(Cy(70,70,.2,64),M(0xffffff,{map:gt,roughness:1,bumpMap:FUR,bumpScale:1}),0,-.1,0);
-grass(30000,0,9,1);grass(14000,9,34,1.15);scenery();ENVG=new THREE.Group();G.children.slice().forEach(c=>ENVG.add(c));G.add(ENVG)}
+mesh(Cy(70,70,.2,64),M(0xffffff,{map:gt,roughness:1,envMapIntensity:.4}),0,-.1,0);
+{const q=matchMedia('(pointer:coarse)').matches?.55:1;grass(30000*q|0,0,9,1);grass(14000*q|0,9,34,1.15)}scenery();ENVG=new THREE.Group();G.children.slice().forEach(c=>ENVG.add(c));G.add(ENVG)}
 
 function leg(x,z,front,off){
 const hip=new THREE.Group();hip.position.set(x,1.35,z);cw.add(hip);const m=cowM();
@@ -575,13 +585,13 @@ const MS=[
 {k:'piv',c:'cy',t:'Produzir um embrião',s:'Produção in vitro de embriões (PIV)',i:SVG('<path d="M11.2 3.5l4.3 1.3-3.3 10.6-4.3-1.3z"/><path d="M9.6 15.2l-.9 2.8"/><path d="M5.5 20.5h9"/><path d="M15.6 8.6a8.6 8.6 0 0 1 4 15.4"/><path d="M6 27.5h20"/><path d="M13 24h9"/>')},
 {k:'iatf',c:'gr',t:'Conduzir uma inseminação',s:'Inseminação artificial em tempo fixo (IATF)',i:SVG('<rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22M11 4v6M21 4v6"/><path d="M11.5 20l3 3 6-6"/>')},
 {k:'te',c:'cy',t:'Preparar uma receptora',s:'Transferência de embriões (TE)',i:SVG('<path d="M16 27S5 20.5 5 12.6A5.6 5.6 0 0 1 16 10a5.6 5.6 0 0 1 11 2.6C27 20.5 16 27 16 27z"/>')}];
-$('#cards').innerHTML=MS.map(m=>`<button class="mc ${m.c}" data-k="${m.k}"><span class="mi">${m.i}</span><span><b>${m.t}</b><small>${m.s}</small></span></button>`).join('');
+$('#cards').innerHTML=MS.map(m=>`<button class="mc ${m.c}" data-k="${m.k}"><span class="mi">${m.i}<svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle class="rb" cx="36" cy="36" r="34"/><circle class="rf" cx="36" cy="36" r="34"/></svg></span><span><b>${m.t}</b><small>${m.s}</small><em class="mst"></em></span></button>`).join('');
 $('#cards').onclick=e=>{const b=e.target.closest('.mc');if(b)open(b.dataset.k,e.clientX,e.clientY)};
 /* troca de tela: abertura (intro) → seleção (home) → missão (sim) */
-function view(v){$('#intro').hidden=v!=='intro';$('#home').hidden=v!=='home';$('#sim').hidden=v!=='sim';document.body.dataset.v=v;window.scrollTo(0,0)}
+function view(v){$('#intro').hidden=v!=='intro';$('#home').hidden=v!=='home';$('#sim').hidden=v!=='sim';document.body.dataset.v=v;window.scrollTo(0,0);if(v==='home'&&window.renderProgress)renderProgress()}
 $('#go').onclick=()=>view('home');
-$('#back').onclick=()=>{if(window.stopGame)stopGame();view('home')};
-function open(k,x,y){cur=SV[k];si=0;view('sim');const s=$('#sim');const r=s.getBoundingClientRect();s.style.setProperty('--ox',(x?x-r.left:r.width/2)+'px');s.style.setProperty('--oy',(y?y-r.top:120)+'px');s.classList.remove('iris');void s.offsetWidth;s.classList.add('iris');window.scrollTo(0,0);startGame(k)}
+$('#back').onclick=()=>{if(window.stopGame)stopGame();if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});view('home')};
+function open(k,x,y){cur=SV[k];si=0;const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:'hide'}).catch(()=>{});view('sim');const s=$('#sim');const r=s.getBoundingClientRect();s.style.setProperty('--ox',(x?x-r.left:r.width/2)+'px');s.style.setProperty('--oy',(y?y-r.top:120)+'px');s.classList.remove('iris');void s.offsetWidth;s.classList.add('iris');window.scrollTo(0,0);startGame(k)}
 requestAnimationFrame(loop);
 </script>
 <script src="jogo.js"></script>
