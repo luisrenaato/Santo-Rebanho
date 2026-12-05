@@ -62,10 +62,10 @@ Uma seta azul sobre o alvo (e na borda da tela, quando ele está fora de vista) 
 
 | Tecnologia | Uso |
 |---|---|
-| JavaScript (puro) | Motor do jogo, missões e interações |
-| Three.js (via CDN) | Cena 3D da fazenda, dos animais e do laboratório |
-| HTML5 e CSS3 | Interface, telas e balões de instrução |
-| Google Fonts | Fontes Miriam Libre (títulos) e Inter (texto) |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="18"> JavaScript (puro) | Motor do jogo, missões e interações |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/threejs/threejs-original.svg" width="18"> Three.js (via CDN) | Cena 3D da fazenda, dos animais e do laboratório |
+| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" width="18"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" width="18"> HTML5 e CSS3 | Interface, telas e balões de instrução |
+| <img src="https://cdn.jsdelivr.net/npm/simple-icons@v13/icons/googlefonts.svg" width="18"> Google Fonts | Fontes Miriam Libre (títulos) e Inter (texto) |
 
 
 ---
