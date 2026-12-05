@@ -2,7 +2,7 @@
 
 Simulador educativo em primeira pessoa sobre reprodução bovina: o jogador conduz as missões de PIV, IATF e transferência de embriões dentro de uma fazenda 3D, do campo ao laboratório.
 
-![JavaScript](https://img.shields.io/badge/JavaScript--F7DF1E?style=flat&logo=javascript&logoColor=black) ![Three.js](https://img.shields.io/badge/Three.js--000000?style=flat&logo=threedotjs&logoColor=white) ![HTML5](https://img.shields.io/badge/HTML5--E34F26?style=flat&logo=html5&logoColor=white)
+<a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="30" alt="JavaScript"></a> <a href="https://threejs.org"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/threejs/threejs-original.svg" width="30" alt="Three.js"></a> <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTML"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" width="30" alt="HTML5"></a>
 
 ![Tela de abertura do Santo Rebanho](https://raw.githubusercontent.com/luisrenaato/Santo-Rebanho-/main/img/abertura.jpg)
 
