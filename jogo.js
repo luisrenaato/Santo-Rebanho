@@ -20,10 +20,10 @@ piv:{t:'Produzir um embrião',items:['sonda'],tube:1,tasks:[
  {act:'go',tgt:'labDoor',txt:'Leve o tubo ao laboratório',sub:'Siga a seta até o prédio de vidro.'},
  {w:'lab',act:'use',tgt:'incubadora',txt:'Coloque o tubo na estufa',sub:'Os oócitos ficam cerca de 24 horas amadurecendo.',btn:'Colocar'},
  {act:'temp',tgt:'incubadora',txt:'Ajuste a estufa para 38,5 °C',sub:'Toque na estufa, ajuste a temperatura e confirme.',ok:'Temperatura certa! Os oócitos amadureceram.'},
- {act:'pick',item:'pipeta',txt:'Pegue a pipeta com o sêmen',sub:'Ela está na estante de tubos. É o sêmen do touro escolhido.'},
+ {act:'pick',item:'pipeta',txt:'Pegue a pipeta com o sêmen',sub:'Ela está na caixa térmica da bancada, com o sêmen do touro escolhido.'},
  {act:'micro',tgt:'microscopio',scene:'fiv',dur:12000,txt:'Fertilize no microscópio',sub:'Toque no microscópio para adicionar o sêmen e observe.',btn:'Olhar',ok:'Fertilização concluída. Nasce o zigoto.'},
  {act:'micro',tgt:'incubadora',scene:'emb',dur:36000,skip:1,txt:'Cultive o embrião na estufa',sub:'Toque na estufa e acompanhe os 7 dias de desenvolvimento.',btn:'Abrir',ok:'Dia 7: blastocisto, pronto para transferir.'},
- {act:'pick',item:'palheta',txt:'Pegue a palheta com o embrião',sub:'Ela está ao lado do microscópio.'},
+ {act:'pick',item:'palheta',txt:'Pegue a palheta com o embrião',sub:'Ela está na caixa térmica, ao lado do microscópio.'},
  {act:'go',tgt:'porta',txt:'Leve o embrião para o curral',sub:'Saia pela porta do laboratório.'},
  {w:'campo',act:'hold',tgt:'rear',mode:'tr',txt:'Segure para inovular a receptora',sub:'Com a receptora contida no tronco, o embrião é depositado no útero dela, que vai gestar o bezerro.',ok:'Embrião transferido. A gestação começa.'}],
  end:'De uma única doadora, ciclos repetidos de PIV podem gerar centenas de bezerros selecionados.'},
@@ -159,7 +159,12 @@ function item(kind){const g=new THREE.Group();g.userData.item=kind;const stl=M(0
  else if(kind==='transdutor'){mesh(new THREE.BoxGeometry(.04,.035,.17),bk,0,0,.04,g);const hd=mesh(Sp(.035,16,12),M(0x9aa3ab,{roughness:.4}),0,0,-.06,g);hd.scale.set(1,.7,.8)}
  else if(kind==='palheta'){rod(.0045,.0045,.28,T(0xeaf6ff,.5,{roughness:.05}),-.06);mesh(Sp(.009,12,8),GL,0,0,-.17,g);rod(.006,.006,.03,M(0xf2c230),.09)}
  return g}
-function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null}heldKind=kind;if(!kind||!hand.userData.glove)return;held=item(kind);held.position.set(-.04,-.083,.003);held.rotation.set(0,0,0);held.scale.setScalar(kind==='tubo'?.64:1.06);held.traverse(o=>{o.castShadow=false;o.frustumCulled=false});lin(held);hand.userData.hd.add(held)}
+/* pega de cada material: preso entre o polegar e o indicador (pinça em torno de -0,07; -0,055; -0,08 no espaço da mão),
+   um pouco para fora dos dedos, para que fique sempre à vista e não escondido dentro da palma */
+const HOLD={sonda:{p:[-.075,-.05,-.07],r:[0,0,0],s:1},tubo:{p:[-.088,-.04,-.11],r:[-.35,0,.25],s:1.05},pipeta:{p:[-.08,-.05,-.08],r:[0,0,0],s:1.1},
+ implante:{p:[-.095,-.045,-.12],r:[0,.15,0],s:1.25},aplicador:{p:[-.075,-.05,-.06],r:[0,0,0],s:1},transdutor:{p:[-.1,-.05,-.13],r:[.2,.15,0],s:1.25},palheta:{p:[-.085,-.05,-.09],r:[0,0,0],s:1.25}};
+function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null}heldKind=kind;if(!kind||!hand.userData.glove)return;held=item(kind);const H=HOLD[kind]||HOLD.sonda;
+ held.position.set(H.p[0],H.p[1],H.p[2]);held.rotation.set(H.r[0],H.r[1],H.r[2]);held.scale.setScalar(H.s);held.traverse(o=>{o.castShadow=false;o.frustumCulled=false;o.renderOrder=3});lin(held);hand.userData.hd.add(held)}
 
 /* ---------- vacas ---------- */
 /* textura da vaca suavizada (sem o relevo granulado que gerava "quadradinhos") */
@@ -218,6 +223,8 @@ function flowers(){const fg=new THREE.CylinderGeometry(.03,.012,.012,7);fg.trans
    e piso emborrachado), curral de espera com frente em tubos, cercas de réguas em mourões de eucalipto,
    botijão de sêmen ao lado da mesa e laboratório anexo. */
 const CUR={x0:-7.6,x1:6.5,z0:-7.9,z1:9.6},TRC={x:-2.6,z:-.6},PEN={x0:-.6,z1:-3.4},ROOF={x0:-4.7,x1:1.5,z0:-2.9,z1:3.7,h0:3.45,h1:3.0};
+/* baias do curral de espera: limites em x (frente de tubos de PEN.x0 até CUR.x1, dividida em três) */
+const PENB=[0,1,2,3].map(i=>PEN.x0+(CUR.x1-PEN.x0)*i/3),PENC=[0,1,2].map(i=>(PENB[i]+PENB[i+1])/2);
 function inCurral(x,z,m){m=m||0;return x>CUR.x0-m&&x<CUR.x1+m&&z>CUR.z0-m&&z<CUR.z1+m}
 window.GRASS_HOLE=[CUR.x0-.35,CUR.x1+.35,CUR.z0-.35,CUR.z1+.35];
 /* texturas suaves em canvas (gradientes que se repetem sem emenda, sem ruído duro que serrilha) */
@@ -279,13 +286,17 @@ function botijao(par,x,z){const g=new THREE.Group();g.position.set(x,0,z);par.ad
  rects.push([x-.3,x+.3,z-.3,z+.3])}
 function curral(){const cg=new THREE.Group();G.add(cg);POSTS=[];
  const mt={board:M(0xffffff,{map:boardT(),roughness:.85}),pipe:M(0xc2c9ce,{metalness:.75,roughness:.32}),post:M(0x6f5643,{roughness:.92})};
- const W=CUR.x1-CUR.x0,D=CUR.z1-CUR.z0,sT=soilT();sT.repeat.set(W/4.2,D/4.2);
- const gr=mesh(new THREE.PlaneGeometry(W+.5,D+.5),M(0xffffff,{map:sT,roughness:1,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),(CUR.x0+CUR.x1)/2,.012,(CUR.z0+CUR.z1)/2,cg);gr.rotation.x=-Math.PI/2;gr.castShadow=false;
- /* área de trabalho coberta: piso de concreto, pilares, terças e telhado metálico */
+ /* pisos sem sobreposição: a terra batida contorna a laje de concreto (camadas empilhadas brigavam pela
+    profundidade e uma cunha de terra aparecia "andando" com o jogador); o pasto fica 3 cm abaixo */
  const R=ROOF,rw=R.x1-R.x0,rd=R.z1-R.z0,cT=concT();cT.repeat.set((rw+.4)/2,(rd+.4)/2);
- const cc=mesh(new THREE.PlaneGeometry(rw+.4,rd+.4),M(0xffffff,{map:cT,roughness:.92,envMapIntensity:.4,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),(R.x0+R.x1)/2,.022,(R.z0+R.z1)/2,cg);cc.rotation.x=-Math.PI/2;cc.castShadow=false;
+ const sT=soilT();sT.repeat.set(1,1);const sM=M(0xffffff,{map:sT,roughness:1,envMapIntensity:.35});
+ const sx0=CUR.x0-.25,sx1=CUR.x1+.25,sz0=CUR.z0-.25,sz1=CUR.z1+.25,cx0=R.x0-.2,cx1=R.x1+.2,cz0=R.z0-.2,cz1=R.z1+.2;
+ [[sx0,sx1,sz0,cz0],[sx0,sx1,cz1,sz1],[sx0,cx0,cz0,cz1],[cx1,sx1,cz0,cz1]].forEach(r=>{const g=new THREE.PlaneGeometry(r[1]-r[0],r[3]-r[2]);g.rotateX(-Math.PI/2);g.translate((r[0]+r[1])/2,.012,(r[2]+r[3])/2);
+  const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/4.2,-p.getZ(i)/4.2);const o=mesh(g,sM,0,0,0,cg);o.castShadow=false});
+ const cc=mesh(new THREE.PlaneGeometry(cx1-cx0,cz1-cz0),M(0xffffff,{map:cT,roughness:.92,envMapIntensity:.4}),(cx0+cx1)/2,.016,(cz0+cz1)/2,cg);cc.rotation.x=-Math.PI/2;cc.castShadow=false;
+ /* área de trabalho coberta: pilares, terças e telhado metálico (sem pilar no meio da frente, para não cortar a placa) */
  const col=M(0x46515b,{metalness:.55,roughness:.45}),hz=z=>R.h0+(R.h1-R.h0)*(z-R.z0)/rd;
- [[R.x0,R.z0],[R.x1,R.z0],[R.x0,R.z1],[R.x1,R.z1],[(R.x0+R.x1)/2,R.z0],[(R.x0+R.x1)/2-.3,R.z1]].forEach(p=>{const h=hz(p[1]);mesh(new THREE.BoxGeometry(.16,h,.16),col,p[0],h/2,p[1],cg);mesh(new THREE.BoxGeometry(.3,.04,.3),col,p[0],.02,p[1],cg);rects.push([p[0]-.14,p[0]+.14,p[1]-.14,p[1]+.14])});
+ [[R.x0,R.z0],[R.x1,R.z0],[R.x0,R.z1],[R.x1,R.z1],[(R.x0+R.x1)/2,R.z0]].forEach(p=>{const h=hz(p[1]);mesh(new THREE.BoxGeometry(.16,h,.16),col,p[0],h/2,p[1],cg);mesh(new THREE.BoxGeometry(.3,.04,.3),col,p[0],.02,p[1],cg);rects.push([p[0]-.14,p[0]+.14,p[1]-.14,p[1]+.14])});
  [R.z0,R.z1].forEach(z=>mesh(new THREE.BoxGeometry(rw+.3,.16,.12),col,(R.x0+R.x1)/2,hz(z)-.02,z,cg));
  const th=Math.atan((R.h0-R.h1)/rd),rl=rd/Math.cos(th)+.7;
  for(let x=R.x0;x<=R.x1+.01;x+=rw/4){const r=mesh(new THREE.BoxGeometry(.08,.12,rl),col,x,(R.h0+R.h1)/2+.05,(R.z0+R.z1)/2,cg);r.rotation.x=th}
@@ -295,15 +306,21 @@ function curral(){const cg=new THREE.Group();G.add(cg);POSTS=[];
  const led=M(0xffffff,{emissive:0xfff4e0,emissiveIntensity:1.1});[-2.6,-.2].forEach(x=>[-.6,2].forEach(z=>{const o=mesh(new THREE.BoxGeometry(1.1,.04,.12),led,x,hz(z)-.1,z,cg);o.castShadow=false}));
  /* faixa azul e placa da marca na frente da cobertura */
  mesh(new THREE.BoxGeometry(rw+.8,.24,.05),M(0x0077c8,{roughness:.5}),(R.x0+R.x1)/2,R.h1+.02,R.z1+.37,cg);
- const bd=new THREE.Group();bd.position.set((R.x0+R.x1)/2-.3,R.h1-.42,R.z1+.03);cg.add(bd);mesh(new THREE.BoxGeometry(1.5,.44,.04),M(0xffffff,{roughness:.6}),0,0,0,bd);
- const lg=mesh(new THREE.PlaneGeometry(1.36,.37),new THREE.MeshBasicMaterial({map:logoT(),transparent:true,toneMapped:false}),0,0,.022,bd);lg.castShadow=false;
- [-.6,.6].forEach(x=>mesh(Cy(.008,.008,.3,6),col,x,.36,0,bd));
+ /* placa branca da marca fixada no centro da faixa azul: fundo sem sombreamento para não ficar acinzentado */
+ const bd=new THREE.Group();bd.position.set((R.x0+R.x1)/2,R.h1+.02,R.z1+.41);cg.add(bd);
+ mesh(new THREE.BoxGeometry(1.86,.56,.03),M(0x0b4f86,{roughness:.5}),0,0,-.005,bd).castShadow=false;
+ const bw=mesh(new THREE.PlaneGeometry(1.8,.5),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false}),0,0,.012,bd);bw.castShadow=false;
+ const lg=mesh(new THREE.PlaneGeometry(1.64,.44),new THREE.MeshBasicMaterial({map:logoT(),transparent:true,toneMapped:false}),0,0,.016,bd);lg.castShadow=false;
+ /* câmera de segurança no pilar da cobertura, voltada para o tronco */
+ bulletCam(cg,R.x1-.09,hz(R.z1)-.45,R.z1,-Math.PI*.72,.4);
  tronco(cg,TRC.x,TRC.z);botijao(cg,1.05,2.95);
  /* cercas: perímetro de réguas, porteira de tubos na entrada e curral de espera com frente em tubos */
  const X0=CUR.x0,X1=CUR.x1,Z0=CUR.z0,Z1=CUR.z1;
  fence(cg,mt,X0,Z0,X1,Z0,'wood');fence(cg,mt,X0,Z0,X0,Z1,'wood');fence(cg,mt,X0,Z1,-1.4,Z1,'wood');fence(cg,mt,-1.4,Z1,1.4,Z1,'pipe');fence(cg,mt,1.4,Z1,X1,Z1,'wood');
  fence(cg,mt,X1,Z0,X1,1.0,'wood');fence(cg,mt,X1,7.0,X1,Z1,'wood');
  fence(cg,mt,PEN.x0,PEN.z1,X1,PEN.z1,'pipe');fence(cg,mt,PEN.x0,Z0,PEN.x0,PEN.z1,'wood');
+ /* curral de espera dividido em três baias, uma para cada animal, com divisórias de tubo */
+ PENB.slice(1,-1).forEach(x=>fence(cg,mt,x,Z0,x,PEN.z1,'pipe'));
  {const br=mesh(Cy(.028,.028,2.95,8),mt.pipe,0,.93,Z1,cg);br.rotation.z=-Math.atan2(2.8,1.02)}
  const pm=new THREE.InstancedMesh(Cy(.085,.1,1.78,12),mt.post,POSTS.length),d=new THREE.Object3D();
  POSTS.forEach((p,i)=>{d.position.set(p[0],.89,p[1]);d.rotation.set((Math.random()-.5)*.03,Math.random()*6.28,(Math.random()-.5)*.03);d.updateMatrix();pm.setMatrixAt(i,d.matrix)});pm.castShadow=pm.receiveShadow=true;cg.add(pm);
@@ -320,12 +337,19 @@ function labBuilding(){const g=new THREE.Group();g.position.set(9,0,4);G.add(g);
  mesh(new THREE.BoxGeometry(.03,.38,1.26),M(0xffffff,{roughness:.6}),-2.465,2.62,0,g);
  [-1.05,1.05].forEach(z=>{mesh(new THREE.BoxGeometry(.5,.42,.5),wd,-2.95,.21,z,g);bush(g,-2.95,.62,z,.26)});
  for(let i=0;i<6;i++){const s=mesh(Cy(.32,.34,.06,20),M(0xdcd3c2,{roughness:.95}),-3.5-i*.75,.03,(i%2?.18:-.12),g);s.castShadow=false;s.scale.z=.8}
+ /* condensadora do ar-condicionado em mãos-francesas na fachada, com tubulação em canaleta, e câmera de segurança na quina */
+ {const c=new THREE.Group();c.position.set(-2.46,0,2.2);c.rotation.y=-Math.PI/2;g.add(c);const wh=M(0xeef0f1,{roughness:.45}),gy=M(0x6d757b,{metalness:.6,roughness:.4}),dk=M(0x2a2f34,{roughness:.6});
+  [-.3,.3].forEach(x=>{mesh(new THREE.BoxGeometry(.04,.04,.42),gy,x,.5,.21,c);const d=mesh(new THREE.BoxGeometry(.03,.03,.5),gy,x,.33,.17,c);d.rotation.x=-.75});
+  mesh(new THREE.BoxGeometry(.82,.56,.3),wh,0,.8,.21,c);const fan=mesh(Cy(.2,.2,.01,32),dk,-.1,.8,.365,c);fan.rotation.x=Math.PI/2;
+  for(let i=0;i<7;i++)mesh(new THREE.BoxGeometry(.42,.012,.012),wh,-.1,.62+i*.06,.372,c);for(let i=0;i<10;i++)mesh(new THREE.BoxGeometry(.012,.4,.012),gy,.26,.8,.07+i*.028,c);
+  mesh(new THREE.BoxGeometry(.06,1.75,.05),wh,.32,1.98,.025,c);mesh(new THREE.BoxGeometry(.06,.3,.05),wh,.32,1.02,.08,c).rotation.x=.0}
+ bulletCam(g,-2.47,2.72,-2.7,-Math.PI/2,.45);
  lin(g);const d=new THREE.Object3D();d.position.set(-2.9,1,0);g.add(d);OBJ.labDoor={o:d,r:1.5,h:1.5};rects.push([6.45,11.5,1.1,6.9])}function fieldTable(){const g=new THREE.Group();g.position.set(-.25,0,2.35);g.rotation.y=.18;G.add(g);
  const tp=M(0xffffff,{map:woodTex(),roughness:.75}),st=M(0x6b5a48,{roughness:.7});
  mesh(new THREE.BoxGeometry(1.7,.05,.8),tp,0,.9,0,g);mesh(new THREE.BoxGeometry(1.6,.03,.7),tp,0,.3,0,g);
  [[-.8,-.36],[.8,-.36],[-.8,.36],[.8,.36]].forEach(c=>mesh(Cy(.022,.022,.9,10),st,c[0],.45,c[1],g));
  const its=mis.items.filter(k=>!G2.gone.has(k)&&heldKind!==k),xs=[-.55,0,.55];
- its.forEach((k,i)=>{const hd=new THREE.Group();hd.position.set(xs[i]||0,.925,0);g.add(hd);let y=.025;if(k==='palheta'){mesh(new THREE.BoxGeometry(.3,.18,.22),M(0x2e8b57,{roughness:.5}),0,.09,0,hd);y=.2}const it=item(k);it.position.set(0,y,0);it.rotation.y=Math.PI/2+.25;hd.add(it);OBJ['item:'+k]={o:hd,r:1.75,h:.6}});
+ its.forEach((k,i)=>{const hd=new THREE.Group();hd.position.set(xs[i]||0,.925,0);g.add(hd);let y=.025;if(k==='palheta'){thermoBox(hd,0,0,0,0,null);y=.11}const it=item(k);it.position.set(0,y,0);it.rotation.y=Math.PI/2+.25;hd.add(it);OBJ['item:'+k]={o:hd,r:1.75,h:.6}});
  if(mis.cal){const c=new THREE.Group();c.position.set(.62,.92,-.25);c.rotation.y=-.2;g.add(c);calT=canvasTex(256,256,()=>{});drawCal();
   const cm2=new THREE.MeshBasicMaterial({map:calT.t,toneMapped:false});mesh(new THREE.PlaneGeometry(.34,.34),cm2,0,.2,.012,c);mesh(new THREE.PlaneGeometry(.34,.34),cm2,0,.2,-.012,c).rotation.y=Math.PI;mesh(new THREE.BoxGeometry(.37,.37,.02),M(0xffffff),0,.2,0,c);
   OBJ.calendario={o:c,r:1.75,h:.75}}
@@ -338,33 +362,113 @@ function ensureCart(){if(cart||!chosen)return;rig=chosen;mon=cartUS();cart=rig.c
  cart.position.set(TRC.x-1.22,0,TRC.z+1.25);cart.rotation.y=.85;cart.scale.setScalar(1.1);drawUS(mon,mis.tube?'opu':'us',0,0);
  if(mis.tube&&!G2.gone.has('tubo')&&heldKind!=='tubo'){const tb=item('tubo');tb.position.set(.2,.72,.08);cart.add(tb);OBJ['item:tubo']={o:tb,r:1.8,h:.6}}}
 /* posições das vacas no curral de espera (de frente para a cerca de tubos) */
-const penXs=n=>n===2?[1.5,4.4]:[.8,3.15,5.5],PENZ=-5.8;
+/* placa de identificação em chapa de aço escovado (o mesmo metal da cerca), presa ao tubo por abraçadeiras */
+function metalSign(txt,par,x,y,z,ry,w){w=w||.8;const h=.32,g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;par.add(g);
+ const s=canvasTex(512,Math.round(512*h/w),(c,W,H)=>{let gr=c.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#d9dfe3');gr.addColorStop(.5,'#c3cbd0');gr.addColorStop(1,'#d3d9dd');c.fillStyle=gr;c.fillRect(0,0,W,H);
+  for(let i=0;i<H;i+=2){c.fillStyle=`rgba(${Math.random()<.5?255:90},${Math.random()<.5?255:100},${Math.random()<.5?255:110},${.04+Math.random()*.05})`;c.fillRect(0,i,W,1)}
+  c.strokeStyle='rgba(60,70,78,.55)';c.lineWidth=4;c.strokeRect(10,10,W-20,H-20);
+  [[24,24],[W-24,24],[24,H-24],[W-24,H-24]].forEach(p=>{const q=c.createRadialGradient(p[0]-2,p[1]-2,1,p[0],p[1],8);q.addColorStop(0,'#f4f6f7');q.addColorStop(1,'#7d878e');c.fillStyle=q;c.beginPath();c.arc(p[0],p[1],7,0,7);c.fill()});
+  c.fillStyle='#14324d';let fs=50,L;do{c.font='800 '+fs+'px Inter,Segoe UI,sans-serif';L=wrap(c,txt.toUpperCase(),W-90);fs-=2}while((L.length*fs*1.18>H-46||L.some(l=>c.measureText(l).width>W-90))&&fs>20);
+  c.textAlign='center';c.textBaseline='middle';const lh=fs*1.2,y0=H/2-(L.length-1)*lh/2;L.forEach((l,i)=>c.fillText(l,W/2,y0+i*lh))});
+ const m=new THREE.MeshStandardMaterial({map:s.t,metalness:.45,roughness:.38,envMapIntensity:.8});
+ mesh(new THREE.BoxGeometry(w,h,.01),M(0xb8c0c6,{metalness:.7,roughness:.35}),0,0,-.006,g).castShadow=false;const b=mesh(new THREE.PlaneGeometry(w,h),m,0,0,.003,g);b.castShadow=false;
+ const cl=M(0x8f989e,{metalness:.8,roughness:.3});[-w*.32,w*.32].forEach(px=>{mesh(new THREE.BoxGeometry(.035,.09,.03),cl,px,h/2+.02,-.012,g)});return b}
+const penXs=n=>PENC.slice(0,n),PENZ=-5.8;
 function buildField(){clearG();upd=()=>{};envField();pasture();EYES=[];OBJ={};rects=[];circles=[];cows=[];cart=null;mon=null;chosen=null;calT=null;
  B=[CUR.x0+.35,CUR.x1-.35,CUR.z0+.35,CUR.z1-.35];curral();labBuilding();fieldTable();flowers();
  const ch=mis.tasks[0],xs=penXs(ch.o.length),c=G2.cow;
+ /* placas de aço presas na frente de tubos de cada baia, abaixo da cabeça do animal */
+ const plate=(t,i)=>metalSign(t,G,xs[i],.6,PEN.z1+.06,0,.86);
  if(c){chosen=makeCow(TRC.x,TRC.z,Math.PI/2,c.thin,c.tag);cows=[chosen];ensureCart();
-  if(c.label)sign(c.label,G,TRC.x+1.1,1.75,TRC.z+.35,.55,1.0);
-  /* o restante do lote segue no curral de espera */
-  ch.o.forEach((t,i)=>{if(c.label||i!==c.i)makeCow(xs[i],PENZ,-Math.PI/2+(i-1)*.1,ch.thin&&ch.thin[i],i)})}
- else ch.o.forEach((t,i)=>{const cw=makeCow(xs[i],PENZ,-Math.PI/2+(i-1)*.1,ch.thin&&ch.thin[i],i);cw.userData.i=i;cows.push(cw);
-  const s=sign(t,G,xs[i],1.62,PEN.z1+.22,0,1.05);cw.userData.sign=s;OBJ['sign:'+i]={o:s.children[0],r:2.1,h:.6,i}});
+  if(c.label)metalSign(c.label,G,TRC.x+.76,1.02,TRC.z+.45,Math.PI/2,.62);
+  /* o restante do lote segue no curral de espera, cada um na sua baia */
+  ch.o.forEach((t,i)=>{if(c.label||i!==c.i)makeCow(xs[i],PENZ,-Math.PI/2+(i-1)*.06,ch.thin&&ch.thin[i],i);if(!c.label)plate(t,i)})}
+ else ch.o.forEach((t,i)=>{const cw=makeCow(xs[i],PENZ,-Math.PI/2+(i-1)*.06,ch.thin&&ch.thin[i],i);cw.userData.i=i;cows.push(cw);
+  const s=plate(t,i);OBJ['sign:'+i]={o:s,r:2.1,h:.35,i}});
  if(chosen)OBJ.rear={o:chosen.userData.rear,r:1.7,h:.75};world='campo'}
 
 /* ---------- laboratório ---------- */
+/* ---------- detalhes de ambiente (laboratório e curral) ---------- */
+/* paisagem vista pela janela: céu, morros, pasto e cerca, pintada em canvas */
+function landT(){return TX.land||(TX.land=(()=>{const c=canvasTex(1024,320,(x,W,H)=>{let g=x.createLinearGradient(0,0,0,H*.62);g.addColorStop(0,'#5f9fd8');g.addColorStop(.7,'#a9cdee');g.addColorStop(1,'#f3dcc0');x.fillStyle=g;x.fillRect(0,0,W,H);
+ [[180,60,90],[420,40,70],[760,70,110],[930,45,60]].forEach(n=>{for(let k=0;k<5;k++)blob(x,n[0]+(k-2)*n[2]*.45,n[1]+Math.sin(k*2)*8,n[2]*(.5+.12*(k%3)),'rgba(255,255,255,.85)',W,H)});
+ const hill=(y0,amp,col,ph)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H);for(let i=0;i<=64;i++){const px=i/64*W;x.lineTo(px,y0-amp*(.6*Math.sin(px/W*6.3+ph)+.4*Math.sin(px/W*15+ph*2)))}x.lineTo(W,H);x.fill()};
+ hill(H*.6,14,'#9fb59a',0);hill(H*.66,10,'#7fa063',1.7);g=x.createLinearGradient(0,H*.66,0,H);g.addColorStop(0,'#86b04e');g.addColorStop(1,'#5d8a35');x.fillStyle=g;x.fillRect(0,H*.7,W,H*.3);
+ [[150,.62,30],[330,.6,22],[880,.61,26]].forEach(t=>{x.fillStyle='#5b4632';x.fillRect(t[0]-3,H*t[1],6,26);for(let k=0;k<6;k++)blob(x,t[0]+(k-2.5)*9,H*t[1]-6+Math.sin(k)*6,t[2]*.55,'rgba(70,110,46,.95)',W,H)});
+ x.fillStyle='#8a6a48';for(let px=10;px<W;px+=58)x.fillRect(px,H*.74,5,30);x.fillRect(0,H*.765,W,4);x.fillRect(0,H*.81,W,4)});return c.t})())}
+/* reflexo do vidro: faixas diagonais suaves */
+function glassT(){return TX.glass||(TX.glass=canvasTex(256,256,(x,W,H)=>{x.clearRect(0,0,W,H);[[60,40,.28],[130,18,.18],[200,10,.12]].forEach(s=>{x.save();x.translate(s[0],H/2);x.rotate(-.5);const g=x.createLinearGradient(-s[1],0,s[1],0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${s[2]})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-s[1],-H,2*s[1],2*H);x.restore()})}).t)}
+/* folha de planta: forma pontuda, levemente curvada, com nervura central */
+let LEAFG=null;const LEAFM={};
+function leafGeo(){if(LEAFG)return LEAFG;const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(.09,.06,.1,.24,0,.36);s.bezierCurveTo(-.1,.24,-.09,.06,0,0);
+ const g=new THREE.ShapeGeometry(s,10),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i);uv.setXY(i,X/.2+.5,Y/.36);p.setZ(i,.5*Y*Y+.6*X*X)}g.computeVertexNormals();return LEAFG=g}
+function leafMat(k){if(LEAFM[k])return LEAFM[k];const cs=[['#3f8a3a','#6dbb55'],['#2f6f33','#58a046'],['#4d9a45','#86c766']][k%3];const c=canvasTex(128,256,(x,W,H)=>{const g=x.createLinearGradient(0,H,W,0);g.addColorStop(0,cs[0]);g.addColorStop(1,cs[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(230,245,200,.55)';x.lineWidth=3;x.beginPath();x.moveTo(W/2,H);x.lineTo(W/2,0);x.stroke();x.lineWidth=1.4;x.strokeStyle='rgba(220,240,190,.3)';for(let i=1;i<9;i++){const y=H-i*H/9;[-1,1].forEach(s=>{x.beginPath();x.moveTo(W/2,y);x.quadraticCurveTo(W/2+s*20,y-14,W/2+s*48,y-30);x.stroke()})}});
+ const m=new THREE.MeshStandardMaterial({map:c.t,roughness:.6,side:THREE.DoubleSide});m.userData.lin=1;return LEAFM[k]=m}
+/* planta de vaso bonita: vaso de cerâmica com borda, terra e folhas arqueadas em hastes */
+function nicePlant(par,x,y,z,s,pot){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);par.add(g);
+ const pr=[[0,0],[.15,0],[.17,.02],[.2,.28],[.215,.3],[.215,.34],[.19,.34],[.18,.31],[0,.31]].map(p=>new THREE.Vector2(p[0],p[1]));
+ const pm=M(pot||0xf2efe9,{roughness:.45,clearcoat:.3}),vs=new THREE.Mesh(new THREE.LatheGeometry(pr,36),pm);vs.castShadow=vs.receiveShadow=true;g.add(vs);
+ mesh(Cy(.178,.178,.02,32),M(0x4a3626,{roughness:1}),0,.305,0,g);mesh(Cy(.205,.205,.035,36),M(0xc9744a,{roughness:.8}),0,.06,0,g).scale.set(1,1,1);
+ const st=M(0x4f7a2e,{roughness:.8});
+ for(let i=0;i<13;i++){const a=i*2.4+.3,t=i/13,h=.45+.35*Math.sin(i*1.7)**2+.2*t,r=.06+.22*(1-t*.4),lean=.35+.5*(1-t);
+  const c=new THREE.QuadraticBezierCurve3(new THREE.Vector3(Math.cos(a)*.03,.3,Math.sin(a)*.03),new THREE.Vector3(Math.cos(a)*r*.4,.3+h*.8,Math.sin(a)*r*.4),new THREE.Vector3(Math.cos(a)*r,.3+h,Math.sin(a)*r));
+  const sm=new THREE.Mesh(new THREE.TubeGeometry(c,8,.008,5,false),st);g.add(sm);
+  const lf=new THREE.Mesh(leafGeo(),leafMat(i));const e=c.getPoint(1);lf.position.copy(e);lf.rotation.set(0,-a+Math.PI/2,0,'YXZ');lf.rotateX(-lean);lf.scale.setScalar(1.05+.5*Math.sin(i*3.1)**2);lf.castShadow=true;g.add(lf)}
+ return g}
+/* caixa térmica (isopor revestido, tampa aberta) com o material dentro */
+function thermoBox(par,x,y,z,ry,kind){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;par.add(g);const bd=M(0x0a6fb8,{roughness:.45,clearcoat:.3}),wh=M(0xf3f5f6,{roughness:.6}),fo=M(0xdfe6ea,{roughness:.95});
+ const W=.38,D=.26,H=.15,t=.025;
+ mesh(new THREE.BoxGeometry(W,.02,D),bd,0,.01,0,g);[[0,D/2-t/2,W,t],[0,-D/2+t/2,W,t]].forEach(s=>mesh(new THREE.BoxGeometry(s[2],H,s[3]),bd,s[0],H/2,s[1],g));[-1,1].forEach(s=>mesh(new THREE.BoxGeometry(t,H,D),bd,s*(W/2-t/2),H/2,0,g));
+ mesh(new THREE.BoxGeometry(W-2*t,.04,D-2*t),fo,0,.04,0,g);[-1,1].forEach(s=>{mesh(new THREE.BoxGeometry(W+.01,.012,t+.005),wh,0,H,s*(D/2-t/2),g);mesh(new THREE.BoxGeometry(t+.005,.012,D+.01),wh,s*(W/2-t/2),H,0,g)});
+ [-1,1].forEach(s=>mesh(new THREE.BoxGeometry(t-.006,H-.03,D-2*t),fo,s*(W/2-t-.002),H/2+.01,0,g));
+ const lid=new THREE.Group();lid.position.set(0,H+.005,-D/2);lid.rotation.x=-1.85;g.add(lid);mesh(new THREE.BoxGeometry(W+.01,.03,D+.01),wh,0,.015,D/2,lid);mesh(new THREE.BoxGeometry(W-.06,.012,D-.06),fo,0,-.004,D/2,lid);
+ const lb=canvasTex(256,96,c=>{c.fillStyle='#fff';c.fillRect(0,0,256,96);c.fillStyle='#0b2b45';c.font='800 30px Inter,Segoe UI,sans-serif';c.textAlign='center';c.fillText('MATERIAL',128,42);c.fillStyle='#0077c8';c.font='700 24px Inter,Segoe UI,sans-serif';c.fillText('BIOLÓGICO',128,74)});
+ const lp=mesh(new THREE.PlaneGeometry(.16,.06),new THREE.MeshBasicMaterial({map:lb.t,toneMapped:false}),0,H*.55,D/2+.001,g);lp.castShadow=false;
+ if(kind){const it=item(kind);it.userData.item=kind;it.position.set(.02,.15,0);it.rotation.set(-.3,Math.PI/2+.45,0,"YXZ");g.add(it)}return g}
+/* ar-condicionado split (evaporadora) com visor */
+function acUnit(par,x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;par.add(g);const wh=M(0xf7f8f8,{roughness:.35,clearcoat:.4}),gr=M(0xc9ced2,{roughness:.5});
+ const b=mesh(new THREE.BoxGeometry(.95,.3,.22),wh,0,0,.11,g);mesh(new THREE.BoxGeometry(.9,.03,.05),gr,0,-.13,.2,g);mesh(new THREE.BoxGeometry(.86,.012,.02),M(0x30363b),0,-.115,.222,g);
+ const d=canvasTex(64,32,x=>{x.fillStyle='#101418';x.fillRect(0,0,64,32);x.fillStyle='#7fd6ff';x.font='bold 20px monospace';x.fillText('22°',8,24)});mesh(new THREE.PlaneGeometry(.07,.035),new THREE.MeshBasicMaterial({map:d.t}),.33,.05,.222,g).castShadow=false;
+ return g}
+/* câmera de segurança: domo de teto ou câmera tubular de parede com suporte */
+function domeCam(par,x,y,z){const g=new THREE.Group();g.position.set(x,y,z);par.add(g);mesh(Cy(.08,.09,.03,24),M(0xf2f3f4,{roughness:.4}),0,-.015,0,g);
+ const d=mesh(new THREE.SphereGeometry(.065,24,12,0,6.2832,Math.PI/2,Math.PI/2),M(0x1b2026,{roughness:.08,metalness:.3,clearcoat:1,transparent:true,opacity:.88}),0,-.03,0,g);mesh(Sp(.006,8,6),M(0xff3030,{emissive:0xff2020,emissiveIntensity:2}),.05,-.035,0,g);return g}
+function bulletCam(par,x,y,z,ry,tilt){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;par.add(g);const wh=M(0xf2f3f4,{roughness:.4});
+ mesh(Cy(.05,.05,.02,20),wh,0,0,0,g).rotation.x=Math.PI/2;const arm=mesh(Cy(.015,.015,.14,10),wh,0,-.03,.07,g);arm.rotation.x=Math.PI/2+.4;
+ const hd=new THREE.Group();hd.position.set(0,-.06,.16);hd.rotation.x=tilt||.35;g.add(hd);const bd=mesh(Cy(.045,.045,.22,20),wh,0,0,.06,hd);bd.rotation.x=Math.PI/2;
+ const hood=mesh(new THREE.BoxGeometry(.11,.012,.2),wh,0,.052,.08,hd);mesh(Cy(.032,.032,.01,20),M(0x0d1014,{roughness:.1,clearcoat:1}),0,0,.172,hd).rotation.x=Math.PI/2;mesh(Sp(.005,8,6),M(0x30ff60,{emissive:0x30ff60,emissiveIntensity:2}),.03,-.03,.17,hd);return g}
+/* parede plana voltada para dentro da sala */
+function wall(par,w,h,m,x,y,z,ry){const o=mesh(new THREE.PlaneGeometry(w,h),m,x,y,z,par);o.rotation.y=ry;o.castShadow=false;return o}
 function buildLab(){clearG();upd=()=>{};envLab();EYES=[];OBJ={};rects=[];circles=[];cows=[];cart=null;mon=null;chosen=null;calT=null;B=[-3.45,3.45,-2.4,3.15];
- const room=mesh(new THREE.BoxGeometry(8,3.1,7),M(0xf3eee6,{roughness:.95,side:THREE.BackSide}),0,1.55,0);room.castShadow=false;
+ /* sala: paredes azul-acinzentadas, lambri azul-petróleo até meia altura (contraste com a luva branca) e teto claro */
+ const WC=M(0xa6cad6,{roughness:.9}),WN=M(0x3f7387,{roughness:.7}),RL=M(0xf7f7f5,{roughness:.5}),CE=M(0xf7f5f0,{roughness:.95});
+ const WY0=1.1,WY1=2.5,WZ0=-1.1,WZ1=2.1;
+ wall(G,8,3.1,WC,0,1.55,-3.5,0);wall(G,8,3.1,WC,0,1.55,3.5,Math.PI);wall(G,7,3.1,WC,4,1.55,0,-Math.PI/2);
+ /* parede da janela, montada em volta do vão */
+ wall(G,WZ0+3.5,3.1,WC,-4,1.55,(WZ0-3.5)/2,Math.PI/2);wall(G,3.5-WZ1,3.1,WC,-4,1.55,(WZ1+3.5)/2,Math.PI/2);wall(G,WZ1-WZ0,WY0,WC,-4,WY0/2,(WZ0+WZ1)/2,Math.PI/2);wall(G,WZ1-WZ0,3.1-WY1,WC,-4,(WY1+3.1)/2,(WZ0+WZ1)/2,Math.PI/2);
+ const ce=mesh(new THREE.PlaneGeometry(8,7),CE,0,3.1,0);ce.rotation.x=Math.PI/2;ce.castShadow=false;
+ /* lambri, faixa branca e rodapé nas paredes laterais e da frente */
+ [[7,0,3.49,Math.PI],[7,3.99,0,-Math.PI/2],[7,-3.99,0,Math.PI/2]].forEach(w=>{const g=new THREE.Group();g.position.set(w[1],0,w[2]);g.rotation.y=w[3];G.add(g);const L=w[3]===Math.PI?8:w[0];
+  mesh(new THREE.BoxGeometry(L,1.02,.02),WN,0,.51,0,g).castShadow=false;mesh(new THREE.BoxGeometry(L,.05,.04),RL,0,1.03,0,g).castShadow=false;mesh(new THREE.BoxGeometry(L,.1,.03),M(0x2c3b44,{roughness:.6}),0,.05,.006,g).castShadow=false});
  /* piso de madeira clara e tapete */
  const fw=woodTex().clone();fw.needsUpdate=true;fw.repeat.set(3,2.6);fw.rotation=Math.PI/2;
  const fl=mesh(new THREE.PlaneGeometry(8,7),M(0xffffff,{map:fw,roughness:.7}),0,.002,0);fl.rotation.x=-Math.PI/2;fl.castShadow=false;
- const rug=mesh(new THREE.CircleGeometry(1,40),M(0x8fcfd2,{roughness:1}),.2,.006,.6);rug.rotation.x=-Math.PI/2;rug.scale.set(1.5,1,1);rug.castShadow=false;
- const rug2=mesh(new THREE.RingGeometry(.86,.93,40),M(0xffffff,{roughness:1}),.2,.008,.6);rug2.rotation.x=-Math.PI/2;rug2.scale.set(1.5,1,1);rug2.castShadow=false;
+ const rug=mesh(new THREE.CircleGeometry(1,40),M(0x2f6f86,{roughness:1}),.2,.006,.6);rug.rotation.x=-Math.PI/2;rug.scale.set(1.5,1,1);rug.castShadow=false;
+ const rug2=mesh(new THREE.RingGeometry(.86,.93,40),M(0xa4d65e,{roughness:1}),.2,.008,.6);rug2.rotation.x=-Math.PI/2;rug2.scale.set(1.5,1,1);rug2.castShadow=false;
  /* azulejos atrás da bancada */
  const tt=tileTex().clone();tt.needsUpdate=true;tt.repeat.set(7,1);const bs=mesh(new THREE.PlaneGeometry(7.3,.95),M(0xffffff,{map:tt,roughness:.5}),0,1.39,-3.485);bs.castShadow=false;
- /* janela com vista para o pasto, e vaso no peitoril */
- const wsky=canvasTex(4,128,(x)=>{const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#a9d3ef');g.addColorStop(.55,'#f6e3c6');g.addColorStop(.58,'#8fbf63');g.addColorStop(1,'#5e9440');x.fillStyle=g;x.fillRect(0,0,4,128)});
- const win=mesh(new THREE.PlaneGeometry(3.4,1.3),new THREE.MeshBasicMaterial({map:wsky.t,toneMapped:false}),-3.985,1.8,.5);win.rotation.y=Math.PI/2;
- [-1.2,.5,2.2].forEach(z=>mesh(new THREE.BoxGeometry(.07,1.4,.07),M(0xffffff,{map:woodTex(),roughness:.8}),-3.95,1.8,z));mesh(new THREE.BoxGeometry(.25,.06,3.6),M(0xffffff,{map:woodTex(),roughness:.8}),-3.87,1.12,.5);
- plant(G,-3.85,1.15,1.4,.8);
+ /* janela de vidro de verdade: vão na parede, paisagem lá fora, caixilho de alumínio, vidro com reflexo e peitoril sem nada em cima */
+ const out=mesh(new THREE.PlaneGeometry(26,8.1),new THREE.MeshBasicMaterial({map:landT(),toneMapped:false}),-13,1.9,.5);out.rotation.y=Math.PI/2;out.castShadow=false;
+ const og=mesh(new THREE.PlaneGeometry(9,26),M(0x6f9a45,{roughness:1}),-8.5,-.02,.5);og.rotation.x=-Math.PI/2;og.castShadow=false;
+ const fr=M(0xe9edf0,{metalness:.5,roughness:.35}),wz=WZ1-WZ0,wy=WY1-WY0,zc=(WZ0+WZ1)/2,yc=(WY0+WY1)/2;
+ [[-4.02,.18]].forEach(()=>{});
+ mesh(new THREE.BoxGeometry(.2,.02,wz),RL,-3.99,WY0,zc);mesh(new THREE.BoxGeometry(.2,.02,wz),RL,-3.99,WY1,zc);mesh(new THREE.BoxGeometry(.2,wy,.02),RL,-3.99,yc,WZ0);mesh(new THREE.BoxGeometry(.2,wy,.02),RL,-3.99,yc,WZ1);
+ [WY0+.03,WY1-.03].forEach(y=>mesh(new THREE.BoxGeometry(.07,.06,wz),fr,-4.02,y,zc));[WZ0+.03,zc,WZ1-.03].forEach(z=>mesh(new THREE.BoxGeometry(.07,wy,.06),fr,-4.02,yc,z));
+ const gp=mesh(new THREE.PlaneGeometry(wz,wy),new THREE.MeshPhysicalMaterial({color:0xd6ecf2,transparent:true,opacity:.16,roughness:.05,metalness:0,depthWrite:false}),-4.03,yc,zc);gp.rotation.y=Math.PI/2;gp.castShadow=false;
+ const gr=mesh(new THREE.PlaneGeometry(wz,wy),new THREE.MeshBasicMaterial({map:glassT(),transparent:true,depthWrite:false,toneMapped:false}),-4.025,yc,zc);gr.rotation.y=Math.PI/2;gr.castShadow=false;
+ mesh(new THREE.BoxGeometry(.3,.05,wz+.2),M(0xf1efea,{roughness:.4}),-3.86,WY0-.02,zc);
+ const sun=new THREE.PointLight(0xfff1d8,.35,7,2);sun.position.set(-3.4,2,zc);G.add(sun);
  /* luminárias pendentes com luz quente */
  [-2.3,0,2.3].forEach(x=>{mesh(Cy(.006,.006,.62,6),M(0x333333),x,2.79,-2.75);const sh=mesh(new THREE.CylinderGeometry(.09,.22,.22,28,1,true),M(0x2f8f9d,{roughness:.6,side:THREE.DoubleSide}),x,2.37,-2.75);sh.castShadow=false;
   mesh(Sp(.06,14,10),M(0xfff1d6,{emissive:0xffd7a0,emissiveIntensity:1.6}),x,2.29,-2.75);const pl=new THREE.PointLight(0xffd7a0,.42,4.5,2);pl.position.set(x,2.2,-2.75);G.add(pl)});
@@ -372,19 +476,21 @@ function buildLab(){clearG();upd=()=>{};envLab();EYES=[];OBJ={};rects=[];circles
  /* bancada: armários de madeira, puxadores e tampo escuro */
  mesh(new THREE.BoxGeometry(7.2,.86,.66),M(0xffffff,{map:woodTex(),roughness:.75}),0,.43,-3.15);mesh(new THREE.BoxGeometry(7.3,.05,.74),M(0x3f4d58,{roughness:.45,clearcoat:.4}),0,.885,-3.13);
  for(let i=-3;i<=3;i++){mesh(new THREE.BoxGeometry(.012,.7,.01),M(0x7a5532),i,.45,-2.815);mesh(new THREE.BoxGeometry(.12,.02,.025),M(0xc9a24a,{metalness:.8,roughness:.35}),i-.3,.72,-2.8)}
- /* prateleiras com frascos, livros e planta */
+ /* prateleiras com frascos, livros e uma planta pequena */
  [1.85,2.3].forEach(y=>mesh(new THREE.BoxGeometry(2.4,.04,.26),M(0xffffff,{map:woodTex(),roughness:.8}),-2.25,y,-3.37));
  [0x41b6e6,0xa4d65e,0xf2c230,0x0077c8,0xe88a6a].forEach((c,i)=>{mesh(Cy(.06,.06,.18,16),T(0xeaf6ff,.5),-3.2+i*.32,1.96,-3.37);mesh(Cy(.062,.062,.04,16),M(c),-3.2+i*.32,2.07,-3.37)});
  [0x0b2b45,0x41b6e6,0xa4d65e,0xe7dfcf,0x2f8f9d].forEach((c,i)=>{const b=mesh(new THREE.BoxGeometry(.05,.24-(i%2)*.04,.18),M(c,{roughness:.8}),-3.25+i*.06,2.44,-3.37);b.rotation.z=i===4?.2:0});
- plant(G,-1.6,2.32,-3.37,.55);
+ nicePlant(G,-1.55,2.32,-3.37,.42,0x2f6f86);
  /* quadro da marca acima do microscópio */
  const pst=canvasTex(512,320,x=>{x.fillStyle='#fffdf8';x.fillRect(0,0,512,320);[[150,165,70,'#0077c8'],[255,140,48,'#41b6e6'],[230,225,56,'#a4d65e']].forEach(c=>{x.fillStyle=c[3];x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()});
   x.strokeStyle='#41b6e6';x.lineWidth=6;x.beginPath();x.arc(205,180,128,0,7);x.stroke();x.fillStyle='#0b2b45';let fs=34;do{x.font='800 '+fs+'px Inter,Segoe UI,sans-serif';fs--}while(x.measureText('laboratório').width>512-350-22&&fs>14);const lh=fs*1.25;['Do campo','ao','laboratório'].forEach((t,i)=>x.fillText(t,350,182-lh+i*lh))});
  const pf=mesh(new THREE.BoxGeometry(1.32,.86,.04),M(0xffffff,{map:woodTex(),roughness:.8}),.1,2.2,-3.47);const pp2=mesh(new THREE.PlaneGeometry(1.2,.75),new THREE.MeshBasicMaterial({map:pst.t,toneMapped:false}),.1,2.2,-3.445);pp2.castShadow=false;
- /* relógio e planta grande no canto */
+ /* relógio, planta grande no canto, ar-condicionado e câmera de segurança */
  const ck=canvasTex(128,128,x=>{x.fillStyle='#fff';x.beginPath();x.arc(64,64,60,0,7);x.fill();x.strokeStyle='#0b2b45';x.lineWidth=6;x.stroke();x.lineWidth=5;x.beginPath();x.moveTo(64,64);x.lineTo(64,26);x.moveTo(64,64);x.lineTo(92,72);x.stroke()});
- const cl=mesh(new THREE.CircleGeometry(.22,32),new THREE.MeshBasicMaterial({map:ck.t,toneMapped:false}),3.985,2.35,-.6);cl.rotation.y=-Math.PI/2;
- plant(G,-3.3,0,2.75,1.5);rects.push([-3.75,-2.85,2.3,3.5]); /* estufa */
+ const cl=mesh(new THREE.CircleGeometry(.22,32),new THREE.MeshBasicMaterial({map:ck.t,toneMapped:false}),3.975,2.35,-.6);cl.rotation.y=-Math.PI/2;
+ nicePlant(G,-3.35,0,2.85,1.55,0xf2efe9);rects.push([-3.75,-2.85,2.35,3.5]);
+ acUnit(G,3.99,2.68,-2.2,-Math.PI/2);domeCam(G,-3.3,3.1,-3.0);
+ /* estufa */
  const inc=new THREE.Group();inc.position.set(2.35,.91,-3.12);G.add(inc);mesh(new THREE.BoxGeometry(.95,.82,.62),M(0xc4cfd7,{roughness:.35,metalness:.35}),0,.41,0,inc);mesh(new THREE.BoxGeometry(.97,.06,.64),M(0x0077c8,{roughness:.4}),0,.8,0,inc);
  mesh(new THREE.BoxGeometry(.7,.55,.02),T(0x9fc2d0,.45,{roughness:.05,clearcoat:1}),-.08,.38,.315,inc);
  incS=screen(256,96);const ds=mesh(new THREE.PlaneGeometry(.3,.115),new THREE.MeshBasicMaterial({map:incS.t,toneMapped:false}),.32,.66,.315,inc);ds.castShadow=false;drawIncS(G2.temp||37);
@@ -394,15 +500,22 @@ function buildLab(){clearG();upd=()=>{};envLab();EYES=[];OBJ={};rects=[];circles
  mesh(new THREE.BoxGeometry(.32,.05,.3),mw,0,.025,0,mc);mesh(new THREE.BoxGeometry(.07,.42,.09),mw,0,.24,-.1,mc);mesh(new THREE.BoxGeometry(.2,.02,.18),md,0,.2,.03,mc);
  const hd=mesh(new THREE.BoxGeometry(.1,.1,.2),mw,0,.44,-.02,mc);hd.rotation.x=-.25;[-.035,.035].forEach(x=>{const e=mesh(Cy(.016,.016,.14,14),md,x,.54,.07,mc);e.rotation.x=-.7});
  mesh(Cy(.03,.03,.08,14),md,0,.33,.03,mc);mesh(Cy(.045,.045,.012,24),T(0xdff1ff,.5),0,.215,.03,mc);OBJ.microscopio={o:mc,r:1.8,h:.72};
- /* estante de tubos e pipeta */
+ /* estante de tubos e caixa térmica com a pipeta de sêmen */
  const rk=new THREE.Group();rk.position.set(-2.2,.91,-3.1);G.add(rk);mesh(new THREE.BoxGeometry(.5,.08,.16),M(0x0077c8,{roughness:.4}),0,.12,0,rk);
  for(let i=0;i<5;i++){mesh(Cy(.018,.012,.16,12),T(0xeaf6ff,.45),-.2+i*.1,.16,0,rk);mesh(Cy(.02,.02,.025,12),M(i%2?0xa4d65e:0x41b6e6),-.2+i*.1,.25,0,rk)}
- if(!G2.gone.has('pipeta')&&heldKind!=='pipeta'){const pp=item('pipeta');pp.position.set(0,.02,.22);pp.rotation.y=Math.PI/2;rk.add(pp);OBJ['item:pipeta']={o:rk,r:1.8,h:.45}}
- /* bancada lateral com a palheta (só depois do cultivo) */
- if(G2.embReady&&!G2.gone.has('palheta')&&heldKind!=='palheta'){const pb=new THREE.Group();pb.position.set(.75,.91,-3.05);G.add(pb);mesh(new THREE.BoxGeometry(.28,.16,.2),M(0x2e8b57,{roughness:.5}),0,.08,0,pb);const pa=item('palheta');pa.position.set(0,.2,0);pa.rotation.y=Math.PI/2;pb.add(pa);OBJ['item:palheta']={o:pb,r:1.8,h:.4}}
- /* porta para o campo */
- const dr=new THREE.Group();dr.position.set(3.98,0,1.9);G.add(dr);mesh(new THREE.BoxGeometry(.06,2.2,1.1),M(0xe8edf0,{roughness:.5}),0,1.1,0,dr);mesh(new THREE.BoxGeometry(.04,.12,.5),M(0xa4d65e,{emissive:0x6aa52e,emissiveIntensity:.6}),-.04,2.38,0,dr);
- mesh(new THREE.BoxGeometry(.05,.05,.25),M(0x8a949c,{metalness:.8}),-.06,1.05,-.38,dr);const dd=new THREE.Object3D();dd.position.set(-.4,1,0);dr.add(dd);OBJ.porta={o:dd,r:1.4,h:1.4};
+ const hasP=!G2.gone.has('pipeta')&&heldKind!=='pipeta',tb=thermoBox(G,-1.35,.91,-3.05,.15,hasP?'pipeta':null);if(hasP)OBJ['item:pipeta']={o:tb,r:1.8,h:.45};
+ /* caixa térmica com a palheta (só depois do cultivo) */
+ if(G2.embReady&&!G2.gone.has('palheta')&&heldKind!=='palheta'){const pb=thermoBox(G,.85,.91,-3.05,-.1,'palheta');OBJ['item:palheta']={o:pb,r:1.8,h:.4}}
+ /* porta para o campo: madeira escura em batente grafite, visor de vidro, barra e placa de saída */
+ const dr=new THREE.Group();dr.position.set(3.97,0,1.9);G.add(dr);const jm=M(0x26323b,{roughness:.5,metalness:.2});
+ mesh(new THREE.BoxGeometry(.1,2.3,.1),jm,-.01,1.15,-.6,dr);mesh(new THREE.BoxGeometry(.1,2.3,.1),jm,-.01,1.15,.6,dr);mesh(new THREE.BoxGeometry(.1,.1,1.3),jm,-.01,2.3,0,dr);
+ const dw=woodTex().clone();dw.needsUpdate=true;dw.repeat.set(1,1);mesh(new THREE.BoxGeometry(.05,2.24,1.1),M(0x9a6a44,{map:dw,roughness:.6}),-.03,1.12,0,dr);
+ mesh(new THREE.BoxGeometry(.02,.5,.18),M(0xbfe3ef,{roughness:.05,clearcoat:1,transparent:true,opacity:.7}),-.06,1.6,.2,dr);mesh(new THREE.BoxGeometry(.03,.56,.24),jm,-.05,1.6,.2,dr);
+ mesh(new THREE.BoxGeometry(.02,.22,1.04),M(0xc9d0d6,{metalness:.85,roughness:.3}),-.06,.14,0,dr);
+ const hb=mesh(Cy(.016,.016,.75,12),M(0xc9d0d6,{metalness:.9,roughness:.25}),-.12,1.05,0,dr);hb.rotation.x=Math.PI/2;[-.3,.3].forEach(z=>mesh(new THREE.BoxGeometry(.08,.04,.03),M(0xc9d0d6,{metalness:.9,roughness:.25}),-.09,1.05,z,dr));
+ const ex=canvasTex(256,96,x=>{x.fillStyle='#16a34a';x.fillRect(0,0,256,96);x.fillStyle='#fff';x.font='800 46px Inter,Segoe UI,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('SAÍDA',128,50)});
+ const es=mesh(new THREE.PlaneGeometry(.5,.19),new THREE.MeshBasicMaterial({map:ex.t,toneMapped:false}),-.08,2.55,0,dr);es.rotation.y=-Math.PI/2;es.castShadow=false;mesh(new THREE.BoxGeometry(.06,.21,.52),M(0xffffff),-.04,2.55,0,dr);
+ const dd=new THREE.Object3D();dd.position.set(-.4,1,0);dr.add(dd);OBJ.porta={o:dd,r:1.4,h:1.4};
  lin(G);world='lab'}
 function drawIncS(v){if(!incS)return;const x=incS.x,ok=Math.abs(v-38.5)<=.4;x.fillStyle='#03130d';x.fillRect(0,0,256,96);x.fillStyle=ok?'#7cf3a0':'#ffb86b';x.font='bold 40px monospace';x.fillText(v.toFixed(1).replace('.',',')+' °C',14,50);
  x.fillStyle='#9ac';x.font='16px monospace';x.fillText('ESTUFA',14,82);incS.t.needsUpdate=true}
@@ -473,7 +586,7 @@ function press(){if(!on||mode!=='walk'||busy||!tk)return;const n=near();
  else if(tk.act==='micro')enterMicro()}
 function chooseCow(i){if(tk.r!==undefined&&i!==tk.r){toast(tk.no,'warn');return}
  const c=cows[i];G2.cow={thin:tk.thin&&tk.thin[i],i,tag:i};if(!c){done();return}
- cows.forEach(o=>{if(o.userData.sign)fadeOut(o.userData.sign,600)});Object.keys(OBJ).forEach(k=>{if(k.startsWith('sign:'))delete OBJ[k]});done();
+ Object.keys(OBJ).forEach(k=>{if(k.startsWith('sign:'))delete OBJ[k]});done();
  /* o animal escolhido é conduzido do curral de espera ao tronco de contenção */
  const m0=mis;setTimeout(()=>{if(!on||mis!==m0||world!=='campo')return;fade(()=>{buildField();setMarkers()});setTimeout(()=>{if(on&&mis===m0)toast('Animal conduzido ao tronco de contenção.','info')},2700)},520)}
 function glow(p){const g=mesh(Sp(.07,16,12),GL,p.x,p.y,p.z);tween(1.2,k=>{g.scale.setScalar(1+k*2.5);g.material.opacity=1-k;g.material.transparent=true},()=>G.remove(g))}

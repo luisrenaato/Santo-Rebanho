@@ -304,10 +304,10 @@ x.strokeStyle='hsla('+h+','+sa+'%,'+li+'%,'+(.5+Math.random()*.45)+')';x.lineWid
 for(let i=0;i<520;i++){x.fillStyle='rgba('+(70+Math.random()*40|0)+','+(52+Math.random()*30|0)+',34,'+(.2+Math.random()*.35)+')';x.beginPath();x.arc(Math.random()*W,Math.random()*W,.8+Math.random()*2.4,0,6.283);x.fill()}
 for(let i=0;i<46;i++){x.fillStyle=i%3?'rgba(245,245,235,.8)':'rgba(240,210,70,.85)';x.beginPath();x.arc(Math.random()*W,Math.random()*W,1+Math.random()*1.6,0,6.283);x.fill()}
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(257,257);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
-{const gm=M(0xffffff,{map:gt,bumpMap:gt,bumpScale:.9,roughness:1,envMapIntensity:.4});
+{const gm=M(0xffffff,{map:gt,bumpMap:gt,bumpScale:.9,roughness:1,envMapIntensity:.4,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:4});
 gm.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
 sh.fragmentShader='varying vec3 vWP;\nfloat hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat mc=nn(vWP.xz*.045)*.6+nn(vWP.xz*.17)*.3+nn(vWP.xz*.6)*.1;diffuseColor.rgb*=vec3(.82+.36*mc,.84+.3*mc,.78+.3*mc);')};
-mesh(Cy(900,900,.2,96),gm,0,-.1,0)}
+mesh(Cy(900,900,.2,96),gm,0,-.13,0)}
 {const q=matchMedia('(pointer:coarse)').matches?.55:1;grass(32000*q|0,7,20,1);grass(18000*q|0,20,34,1.15)}scenery();ENVG=new THREE.Group();G.children.slice().forEach(c=>ENVG.add(c));G.add(ENVG)}
 
 function leg(x,z,front,off){

@@ -30,6 +30,16 @@ Curral de manejo (cenário do campo)
 - Cada vaca tem brinco de identificação próprio (bandeira numerada numa orelha e botão eletrônico na outra), em cores diferentes.
 - Texturas feitas em canvas com gradientes suaves (sem serrilhado) e cercas com mourões instanciados, para manter o jogo leve.
 
+Ajustes de cenário (rodada 2)
+- Curral de espera dividido em três baias com divisórias de tubo, uma por animal.
+- Placas dos perfis em chapa de aço escovado presas à cerca de tubos, abaixo da cabeça dos animais (antes flutuavam na frente do rosto). A placa "Receptora" fica presa na lateral do tronco.
+- Placa da Santo Rebanho no centro da faixa azul, branca e sem sombreamento; removido o pilar que a atravessava.
+- Corrigida a mancha de terra que "andava" com o jogador no concreto: a terra contorna a laje, sem sobreposição, e o pasto fica 3 cm abaixo.
+- Laboratório: janela de vidro de verdade com paisagem e sem planta no peitoril; plantas novas; paredes azul-acinzentadas com lambri azul-petróleo (contraste com a luva branca); porta de madeira com batente grafite, visor, barra e placa de saída; ar-condicionado split e câmera dome.
+- Prédio do laboratório: condensadora na fachada e câmera de segurança; outra câmera no pilar da cobertura.
+- Pipeta e palheta ficam dentro de caixas térmicas abertas, como na rotina real. Todos os itens pegos aparecem na mão, entre o polegar e o indicador.
+- Guia para colaboradores: PROJETO.md.
+
 Outras mudanças
 - Mão: só a direita, com a luva do modelo luva.js em branco (branco liso).
 - Ao abrir uma missão em andamento, o jogo pergunta se o jogador quer continuar da tarefa em que parou ou reiniciar.
