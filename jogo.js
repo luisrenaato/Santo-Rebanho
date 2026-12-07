@@ -13,9 +13,9 @@ const SITE='https://santorebanho.com';
 /* ---------- missões ---------- */
 const MIS={
 piv:{t:'Produzir um embrião',items:['sonda'],tube:1,tasks:[
- {w:'campo',act:'choice',o:['Alta produção de leite','Ganho de peso para corte','Rusticidade e resistência'],txt:'Escolha a doadora',sub:'A genética da fêmea pesa tanto quanto a do touro. Toque na placa do perfil que você quer multiplicar.',ok:'Boa escolha! Esse perfil será multiplicado nos bezerros.'},
+ {w:'campo',act:'choice',o:['Alta produção de leite','Ganho de peso para corte','Rusticidade e resistência'],txt:'Escolha a doadora',sub:'As doadoras estão no curral de espera. Toque na placa do perfil que você quer multiplicar.',ok:'Boa escolha! Esse perfil será multiplicado nos bezerros.'},
  {act:'pick',item:'sonda',txt:'Pegue a sonda de aspiração',sub:'Ela está na mesa de materiais. Siga a seta.'},
- {act:'hold',tgt:'rear',mode:'opu',txt:'Segure para aspirar os oócitos',sub:'Fique atrás da doadora e acompanhe os folículos no monitor do ultrassom.',ok:'Oócitos coletados. A doadora segue sua rotina normalmente.'},
+ {act:'hold',tgt:'rear',mode:'opu',txt:'Segure para aspirar os oócitos',sub:'Com a doadora contida no tronco, fique atrás dela e acompanhe os folículos no monitor do ultrassom.',ok:'Oócitos coletados. A doadora segue sua rotina normalmente.'},
  {act:'pick',item:'tubo',txt:'Pegue o tubo com os oócitos',sub:'Ele está no carrinho do ultrassom.'},
  {act:'go',tgt:'labDoor',txt:'Leve o tubo ao laboratório',sub:'Siga a seta até o prédio de vidro.'},
  {w:'lab',act:'use',tgt:'incubadora',txt:'Coloque o tubo na estufa',sub:'Os oócitos ficam cerca de 24 horas amadurecendo.',btn:'Colocar'},
@@ -24,23 +24,23 @@ piv:{t:'Produzir um embrião',items:['sonda'],tube:1,tasks:[
  {act:'micro',tgt:'microscopio',scene:'fiv',dur:12000,txt:'Fertilize no microscópio',sub:'Toque no microscópio para adicionar o sêmen e observe.',btn:'Olhar',ok:'Fertilização concluída. Nasce o zigoto.'},
  {act:'micro',tgt:'incubadora',scene:'emb',dur:36000,skip:1,txt:'Cultive o embrião na estufa',sub:'Toque na estufa e acompanhe os 7 dias de desenvolvimento.',btn:'Abrir',ok:'Dia 7: blastocisto, pronto para transferir.'},
  {act:'pick',item:'palheta',txt:'Pegue a palheta com o embrião',sub:'Ela está ao lado do microscópio.'},
- {act:'go',tgt:'porta',txt:'Leve o embrião para o campo',sub:'Saia pela porta do laboratório.'},
- {w:'campo',act:'hold',tgt:'rear',mode:'tr',txt:'Segure para inovular a receptora',sub:'No campo, o embrião é depositado no útero da receptora, que vai gestar o bezerro.',ok:'Embrião transferido. A gestação começa.'}],
+ {act:'go',tgt:'porta',txt:'Leve o embrião para o curral',sub:'Saia pela porta do laboratório.'},
+ {w:'campo',act:'hold',tgt:'rear',mode:'tr',txt:'Segure para inovular a receptora',sub:'Com a receptora contida no tronco, o embrião é depositado no útero dela, que vai gestar o bezerro.',ok:'Embrião transferido. A gestação começa.'}],
  end:'De uma única doadora, ciclos repetidos de PIV podem gerar centenas de bezerros selecionados.'},
 iatf:{t:'Conduzir uma inseminação',items:['implante','aplicador','transdutor'],cal:10,tasks:[
  {w:'campo',act:'choice',o:['Rebanho de leite','Rebanho de corte'],txt:'Defina o objetivo do lote',sub:'Toque na placa que representa o seu rebanho.',ok:'Objetivo definido. O sêmen será escolhido para ele.'},
  {act:'pick',item:'implante',txt:'Pegue o implante hormonal',sub:'Ele está na mesa de materiais. O protocolo começa no D0.'},
- {act:'use',tgt:'rear',txt:'Aplique o implante na vaca',sub:'Fique atrás dela e toque para aplicar.',btn:'Aplicar'},
+ {act:'use',tgt:'rear',txt:'Aplique o implante na vaca',sub:'Com a vaca contida no tronco, fique atrás dela e toque para aplicar.',btn:'Aplicar'},
  {act:'days',tgt:'calendario',max:10,txt:'Avance os dias até o D10',sub:'Toque no calendário da mesa. Os hormônios sincronizam o ciclo das fêmeas.',btn:'+1 dia',ok:'Fêmeas sincronizadas e prontas.'},
- {act:'pick',item:'aplicador',txt:'Pegue o aplicador com o sêmen',sub:'É o sêmen do touro escolhido para o lote.'},
+ {act:'pick',item:'aplicador',txt:'Pegue o aplicador com o sêmen',sub:'É o sêmen do touro escolhido, descongelado do botijão.'},
  {act:'hold',tgt:'rear',mode:'ai',txt:'Segure para inseminar',sub:'O sêmen é depositado no momento certo.',ok:'Inseminação realizada.'},
  {act:'pick',item:'transdutor',txt:'Pegue o transdutor do ultrassom',sub:'Cerca de 30 dias depois, é hora do diagnóstico.'},
  {act:'hold',tgt:'rear',mode:'us',txt:'Segure para fazer o ultrassom',sub:'Acompanhe a imagem no monitor.',ok:'Gestação confirmada!'}],
  end:'Com o protocolo em dia, a inseminação acontece no momento certo, em todo o lote.'},
 te:{t:'Preparar uma receptora',items:['implante','palheta','transdutor'],cal:7,tasks:[
- {w:'campo',act:'choice',r:0,thin:[0,1,0],o:['Boa condição corporal e ciclando','Muito magra','Sem ciclo regular'],txt:'Escolha a receptora',sub:'Ela vai gestar o embrião. Qual tem mais chance de sucesso?',ok:'Isso! Saúde e ciclo regular elevam a chance de prenhez.',no:'Essa tem menos chance. Tente outra receptora.'},
+ {w:'campo',act:'choice',r:0,thin:[0,1,0],o:['Boa condição corporal e ciclando','Muito magra','Sem ciclo regular'],txt:'Escolha a receptora',sub:'As receptoras estão no curral de espera. Qual tem mais chance de gestar o embrião?',ok:'Isso! Saúde e ciclo regular elevam a chance de prenhez.',no:'Essa tem menos chance. Tente outra receptora.'},
  {act:'pick',item:'implante',txt:'Pegue o implante hormonal',sub:'Ele está na mesa de materiais.'},
- {act:'use',tgt:'rear',txt:'Aplique o implante na receptora',sub:'Fique atrás dela e toque para aplicar.',btn:'Aplicar'},
+ {act:'use',tgt:'rear',txt:'Aplique o implante na receptora',sub:'Com a receptora contida no tronco, fique atrás dela e toque para aplicar.',btn:'Aplicar'},
  {act:'days',tgt:'calendario',max:7,txt:'Sincronize o ciclo até o D7',sub:'Toque no calendário. O ciclo da receptora precisa acompanhar o estágio do embrião.',btn:'+1 dia',ok:'Ciclo sincronizado com o embrião.'},
  {act:'pick',item:'palheta',txt:'Pegue a palheta com o embrião',sub:'Ela está na caixa térmica da mesa.'},
  {act:'hold',tgt:'rear',mode:'tr',txt:'Segure para inovular o embrião',sub:'O embrião é depositado no útero com uma pipeta fina.',ok:'Embrião transferido.'},
@@ -86,9 +86,9 @@ function capsule(r1,r2,len,m,par){const p=[],n=6;for(let i=0;i<=n;i++){const a=-
 function palmGeo(){const g=new THREE.SphereGeometry(1,44,30),p=g.attributes.position,f=v=>Math.sign(v)*Math.pow(Math.abs(v),.55);
  for(let i=0;i<p.count;i++){let x=f(p.getX(i))*.043,y=f(p.getY(i))*.0165,z=f(p.getZ(i))*.047;const t=(z/.047+1)/2,w=1-Math.pow(x/.043,2);x*=1-.17*t;y+=y>0?.0065*w:.0025*w;p.setXYZ(i,x,y,z)}
  g.computeVertexNormals();return g}
-/* mão direita relaxada, palma para baixo, estilo cartoon suave (fecha os dedos ao segurar um material) */
+/* só a mão direita, com luva branca de procedimento (cano longo, como a luva de palpação), palma para baixo e estilo cartoon suave */
 function makeHand(){const h=new THREE.Group();C.add(h);if(!C.parent)S.add(C);
- const gm=M(0x4aa6e6,{roughness:.62,clearcoat:.15,clearcoatRoughness:.6,envMapIntensity:.45}),coat=M(0xf4f6f8,{roughness:.95,envMapIntensity:.4});
+ const gm=M(0xf1f4f6,{roughness:.5,clearcoat:.3,clearcoatRoughness:.4,envMapIntensity:.5});
  const hd=new THREE.Group();h.add(hd);
  const pm=new THREE.Mesh(palmGeo(),gm);pm.position.z=-.047;hd.add(pm);
  const th0=mesh(Sp(1,24,16),gm,-.026,-.008,-.03,hd);th0.scale.set(.017,.012,.028);
@@ -100,10 +100,8 @@ function makeHand(){const h=new THREE.Group();C.add(h);if(!C.parent)S.add(C);
  /* polegar */
  const tg=new THREE.Group();tg.position.set(-.034,-.007,-.03);hd.add(tg);capsule(.0122,.0112,.036,gm,tg);
  const tk2=new THREE.Group();tk2.position.z=-.036;tg.add(tk2);capsule(.0112,.0098,.03,gm,tk2);
- /* punho da luva e manga do jaleco */
- const cf=capsule(.03,.031,.075,gm,hd);cf.position.set(0,-.001,.075);cf.scale.set(1.18,.72,1);
- const sl=mesh(Cy(.046,.054,.32,32),coat,0,-.003,.245,hd);sl.rotation.x=Math.PI/2;sl.scale.set(1.05,1,.8);
- const rim=mesh(new THREE.TorusGeometry(.046,.007,12,36),coat,0,-.003,.088,hd);rim.scale.set(1.05,.8,1);
+ /* cano da luva: segue pelo antebraço até sair da tela */
+ const cf=capsule(.038,.03,.42,gm,hd);cf.position.set(0,-.002,.42);cf.scale.set(1.12,.8,1);
  hd.rotation.set(.5,.42,-.2);
  h.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false});lin(h);
  h.userData={rest:new V3(.21,-.2,-.48),fj,tg,tk2,hd,curl:0};h.position.copy(h.userData.rest);poseHand(0,h);return h}
@@ -132,9 +130,27 @@ let COWT=null;function cowTex(){if(COWT)return COWT;const c=document.createEleme
 const EYEM=M(0x1c130d,{roughness:.35,clearcoat:.6,clearcoatRoughness:.2,envMapIntensity:.15});EYEM.color.convertSRGBToLinear();const EYEH=new THREE.MeshBasicMaterial({color:0xffffff});
 function cowEye(s){const root=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.036,24,18),EYEM);b.scale.set(.8,1,1);root.add(b);
  const hl=new THREE.Mesh(new THREE.SphereGeometry(.0075,10,8),EYEH);hl.position.set(.012,.012,s*.028);root.add(hl);return{m:root,up:new THREE.Object3D()}}
-function makeCow(x,z,ry,thin){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);const b=new THREE.Group();g.add(b);if(thin)b.scale.set(1,.97,.74);
+/* brinco de identificação: bandeira numerada numa orelha e botão eletrônico na outra; cada animal tem cor e número próprios */
+const TAGS=[{c:'#f4c430',t:'#3a2a00',n:'0142'},{c:'#ff8f3a',t:'#3d1a00',n:'0275'},{c:'#41b6e6',t:'#062c44',n:'0318'},{c:'#a4d65e',t:'#1d3a06',n:'0421'}];
+const TAGG=(()=>{const s=new THREE.Shape(),w0=.013,w1=.032,h=.078,r=.012;s.moveTo(-w0,0);s.lineTo(w0,0);s.lineTo(w1,-h+r);s.quadraticCurveTo(w1,-h,w1-r,-h);s.lineTo(-w1+r,-h);s.quadraticCurveTo(-w1,-h,-w1,-h+r);s.closePath();
+ const g=new THREE.ShapeGeometry(s,6),uv=g.attributes.uv,p=g.attributes.position;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+w1)/(2*w1),(p.getY(i)+h)/h);return g})();
+const TAGM={};
+function tagMat(k){if(TAGM[k])return TAGM[k];const d=TAGS[k%TAGS.length];const s=canvasTex(128,160,(x,W,H)=>{x.fillStyle=d.c;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.25)';x.fillRect(0,0,W,10);x.fillStyle=d.t;x.textAlign='center';x.textBaseline='middle';x.font='800 40px Inter,Segoe UI,sans-serif';x.fillText(d.n.slice(0,2),W/2,H*.56);x.fillText(d.n.slice(2),W/2,H*.82);
+ x.font='700 15px Inter,Segoe UI,sans-serif';x.globalAlpha=.75;x.fillText('SR',W/2,H*.33)});
+ const bm=M(new THREE.Color(d.c).getHex(),{roughness:.45});bm.color.convertSRGBToLinear();bm.userData.lin=1;
+ return TAGM[k]={f:new THREE.MeshStandardMaterial({map:s.t,roughness:.45,metalness:0}),b:bm}}
+function cowTag(b,k){const m=tagMat(k),add=(o,x,y,z)=>{const root=new THREE.Group();root.add(o);b.add(root);EYES.push({m:root,up:new THREE.Object3D(),x,y,z})};
+ /* bandeira: frente e verso, pendurada na orelha direita */
+ const f=new THREE.Group();f.position.set(0,0,.335);[1,-1].forEach(s=>{const o=new THREE.Mesh(TAGG,m.f);o.rotation.y=s*Math.PI/2;o.position.x=s*.003;f.add(o)});
+ const pin=new THREE.Mesh(Sp(.009,12,8),m.b);pin.position.set(0,-.004,0);f.add(pin);f.rotation.x=-.12;add(f,1.205,1.5,0);
+ /* botão eletrônico na orelha esquerda */
+ const bt=new THREE.Group();bt.position.set(0,0,-.34);const d=new THREE.Mesh(Cy(.017,.017,.008,20),m.b);d.rotation.z=Math.PI/2;bt.add(d);const c=new THREE.Mesh(Sp(.007,10,8),m.b);c.position.x=.005;bt.add(c);add(bt,1.205,1.515,0);
+ f.traverse(o=>{o.castShadow=false});bt.traverse(o=>{o.castShadow=false})}
+function makeCow(x,z,ry,thin,tag){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);const b=new THREE.Group();g.add(b);if(thin)b.scale.set(1,.97,.74);
  const cm=new THREE.Mesh(cowGeo(),new THREE.MeshStandardMaterial({map:cowTex(),roughness:.95,metalness:0,envMapIntensity:.42}));cm.castShadow=cm.receiveShadow=true;cm.frustumCulled=false;b.add(cm);
  [-1,1].forEach(s=>{const e=cowEye(s);e.m.position.set(1.4,1.44,s*.128);b.add(e.m);EYES.push({m:e.m,up:e.up,x:1.4,y:1.44,z:s*.128})});
+ cowTag(b,tag||0);
  const ra=new THREE.Object3D();ra.position.set(-1.3,1.0,0);g.add(ra);g.userData.rear=ra;return g}
 function fadeOut(g,dur){const ms=[];g.traverse(o=>{if(o.material){o.material.transparent=true;ms.push(o.material)}});tween(dur,k=>ms.forEach(m=>m.opacity=1-k),()=>{G.remove(g)})}
 
@@ -153,10 +169,107 @@ function bush(par,x,y,z,s){const m=M(0x5e9a3a,{roughness:.9});[[0,0,0,1],[.5,-.1
 function plant(par,x,y,z,s){mesh(Cy(.13*s,.1*s,.24*s,18),M(0xc9744a,{roughness:.85}),x,y+.12*s,z,par);const lm=M(0x4f9a45,{roughness:.8});for(let i=0;i<9;i++){const a=i*2.4,o=mesh(Sp(.07*s,10,8),lm,x+Math.cos(a)*.08*s,y+(.32+(i%3)*.08)*s,z+Math.sin(a)*.08*s,par);o.scale.set(1,1.6,.6);o.rotation.set(Math.cos(a)*.5,a,Math.sin(a)*.5)}}
 /* flores e nuvens: detalhes que deixam o campo mais acolhedor */
 function flowers(){const fg=new THREE.CylinderGeometry(.03,.012,.012,7);fg.translate(0,0,0);const n=700,im=new THREE.InstancedMesh(fg,M(0xffffff,{roughness:.85}),n),d=new THREE.Object3D(),c=new THREE.Color(),cols=[0xffe066,0xff9fb6,0xc9a7ff,0xffffff,0xffb86b,0xffe066];
- for(let i=0;i<n;i++){let x,z;do{const a=Math.random()*6.283,r=2.5+Math.random()*13;x=Math.cos(a)*r;z=Math.sin(a)*r}while(x>6&&z>0&&z<8);d.position.set(x,.2+Math.random()*.22,z);d.rotation.set((Math.random()-.5)*.6,0,(Math.random()-.5)*.6);d.scale.setScalar(.6+Math.random()*.6);d.updateMatrix();im.setMatrixAt(i,d.matrix);c.setHex(cols[i%cols.length]).convertSRGBToLinear();im.setColorAt(i,c)}
+ for(let i=0;i<n;i++){let x,z;do{const a=Math.random()*6.283,r=9+Math.random()*13;x=Math.cos(a)*r;z=Math.sin(a)*r}while(inCurral(x,z,.6)||(x>6&&x<12&&z>0&&z<8));d.position.set(x,.2+Math.random()*.22,z);d.rotation.set((Math.random()-.5)*.6,0,(Math.random()-.5)*.6);d.scale.setScalar(.6+Math.random()*.6);d.updateMatrix();im.setMatrixAt(i,d.matrix);c.setHex(cols[i%cols.length]).convertSRGBToLinear();im.setColorAt(i,c)}
  im.castShadow=false;im.frustumCulled=false;G.add(im);
  const cm=new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.92});[[-30,18,-52],[14,21,-58],[42,17,-40],[-50,20,-20]].forEach((p,j)=>{const g=new THREE.Group();g.position.set(p[0],p[1],p[2]);G.add(g);
-  for(let k=0;k<5;k++){const o=mesh(Sp(3+Math.random()*2.5,14,10),cm,(k-2)*3.2,Math.random()*1.5,Math.random()*2,g);o.scale.y=.6;o.castShadow=false}})}function labBuilding(){const g=new THREE.Group();g.position.set(9,0,4);G.add(g);
+  for(let k=0;k<5;k++){const o=mesh(Sp(3+Math.random()*2.5,14,10),cm,(k-2)*3.2,Math.random()*1.5,Math.random()*2,g);o.scale.y=.6;o.castShadow=false}})}
+/* ---------- curral de manejo ----------
+   Montado como os currais de fazendas e centrais de IATF/TE: área de trabalho coberta com piso de concreto,
+   tronco de contenção metálico (pescoceira na frente, porteira traseira tipo guilhotina, laterais com portinholas
+   e piso emborrachado), curral de espera com frente em tubos, cercas de réguas em mourões de eucalipto,
+   botijão de sêmen ao lado da mesa e laboratório anexo. */
+const CUR={x0:-7.6,x1:6.5,z0:-7.9,z1:9.6},TRC={x:-2.6,z:-.6},PEN={x0:-.6,z1:-3.4},ROOF={x0:-4.7,x1:1.5,z0:-2.9,z1:3.7,h0:3.45,h1:3.0};
+function inCurral(x,z,m){m=m||0;return x>CUR.x0-m&&x<CUR.x1+m&&z>CUR.z0-m&&z<CUR.z1+m}
+window.GRASS_HOLE=[CUR.x0-.35,CUR.x1+.35,CUR.z0-.35,CUR.z1+.35];
+/* texturas suaves em canvas (gradientes que se repetem sem emenda, sem ruído duro que serrilha) */
+function blob(x,cx,cy,r,col,W,H){const c0=col.replace(/[\d.]+\)$/,'0)');for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const px=cx+i*W,py=cy+j*H;if(px+r<0||px-r>W||py+r<0||py-r>H)continue;const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,col);g.addColorStop(1,c0);x.fillStyle=g;x.fillRect(px-r,py-r,2*r,2*r)}}
+function tileT(w,h,draw){const c=canvasTex(w,h,draw);c.t.wrapS=c.t.wrapT=THREE.RepeatWrapping;c.t.anisotropy=8;return c.t}
+const TX={};
+function soilT(){return TX.soil||(TX.soil=tileT(512,512,(x,W,H)=>{x.fillStyle='#a88e6d';x.fillRect(0,0,W,H);
+ for(let i=0;i<90;i++)blob(x,Math.random()*W,Math.random()*H,30+Math.random()*90,Math.random()<.5?'rgba(204,182,146,.30)':'rgba(118,92,64,.22)',W,H);
+ for(let i=0;i<70;i++)blob(x,Math.random()*W,Math.random()*H,5+Math.random()*12,'rgba(206,176,98,.32)',W,H);
+ for(let i=0;i<1400;i++){x.fillStyle=Math.random()<.5?'rgba(84,64,44,.2)':'rgba(236,218,190,.22)';x.beginPath();x.arc(Math.random()*W,Math.random()*H,.8+Math.random()*1.6,0,7);x.fill()}}))}
+function concT(){return TX.conc||(TX.conc=tileT(512,512,(x,W,H)=>{x.fillStyle='#d2cdc4';x.fillRect(0,0,W,H);
+ for(let i=0;i<70;i++)blob(x,Math.random()*W,Math.random()*H,30+Math.random()*80,Math.random()<.5?'rgba(238,234,228,.35)':'rgba(150,144,134,.16)',W,H);
+ for(let i=0;i<900;i++){x.fillStyle=Math.random()<.5?'rgba(110,104,96,.16)':'rgba(250,248,244,.24)';x.beginPath();x.arc(Math.random()*W,Math.random()*H,.6+Math.random()*1.2,0,7);x.fill()}
+ x.fillStyle='rgba(105,99,90,.5)';x.fillRect(0,0,W,3);x.fillRect(0,0,3,H)}))}
+function boardT(){return TX.board||(TX.board=tileT(512,64,(x,W,H)=>{x.fillStyle='#a57c53';x.fillRect(0,0,W,H);
+ for(let i=0;i<46;i++){const y=Math.random()*H,a=.06+Math.random()*.14;x.strokeStyle=Math.random()<.6?`rgba(92,60,34,${a})`:`rgba(220,186,144,${a})`;x.lineWidth=.8+Math.random()*1.8;x.beginPath();x.moveTo(0,y);for(let k=1;k<=8;k++)x.lineTo(k*W/8,y+(k<8?Math.sin(k*1.3+i)*1.6:0));x.stroke()}
+ for(let i=0;i<4;i++)blob(x,Math.random()*W,12+Math.random()*40,5+Math.random()*5,'rgba(90,56,30,.42)',W,H);
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,.12)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.16)');x.fillStyle=g;x.fillRect(0,0,W,H)}))}
+function roofT(){return TX.roof||(TX.roof=tileT(64,8,(x,W,H)=>{const g=x.createLinearGradient(0,0,W,0);[[0,'#9aa3aa'],[.25,'#cdd3d8'],[.5,'#f0f2f4'],[.75,'#cdd3d8'],[1,'#9aa3aa']].forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,W,H)}))}
+let LOGOT=null;function logoT(){if(!LOGOT){LOGOT=new THREE.TextureLoader().load(LOGO_SRC);LOGOT.encoding=THREE.sRGBEncoding;LOGOT.anisotropy=8}return LOGOT}
+/* caixa longa com a textura repetida ao longo do comprimento (réguas de madeira) */
+function longBox(len,h,d,m){const g=new THREE.BoxGeometry(len,h,d),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*len/2.4);const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o}
+/* cerca: réguas de madeira (ou tubos galvanizados) presas por dentro dos mourões */
+let POSTS=[];
+function fence(par,mt,x0,z0,x1,z1,kind){const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz),a=Math.atan2(-dz,dx),n=Math.max(1,Math.round(L/2.3));
+ for(let i=0;i<=n;i++){const px=x0+dx*i/n,pz=z0+dz*i/n;if(!POSTS.some(p=>Math.abs(p[0]-px)<.3&&Math.abs(p[1]-pz)<.3))POSTS.push([px,pz])}
+ let nx=-dz/L,nz=dx/L;const mx=(x0+x1)/2,mz=(z0+z1)/2;if(nx*(-.5-mx)+nz*(1-mz)<0){nx=-nx;nz=-nz}const off=kind==='pipe'?0:.11;
+ (kind==='pipe'?[.42,.78,1.12,1.44]:[.36,.72,1.08,1.44]).forEach(y=>{let o;if(kind==='pipe'){o=mesh(Cy(.032,.032,L,10),mt.pipe,mx,y,mz,par);o.rotation.set(0,a,Math.PI/2)}
+  else{o=longBox(L,.17,.045,mt.board);o.position.set(mx+nx*off,y,mz+nz*off);o.rotation.y=a;par.add(o)}});
+ rects.push([Math.min(x0,x1)-.12,Math.max(x0,x1)+.12,Math.min(z0,z1)-.12,Math.max(z0,z1)+.12])}
+/* tronco de contenção: vaca de frente para -z, operador atrás (+z) */
+function tronco(par,cx,cz){const g=new THREE.Group();g.position.set(cx,0,cz);par.add(g);
+ const BK=M(0x2a2e33,{metalness:.5,roughness:.45}),SH=M(0x3a4148,{metalness:.4,roughness:.55}),RD=M(0xc9252d,{metalness:.2,roughness:.4,clearcoat:.5,clearcoatRoughness:.3}),
+  YL=M(0xf2b21b,{metalness:.15,roughness:.4,clearcoat:.4}),RB=M(0x1d1f21,{roughness:.9}),ST=M(0xd0d6db,{metalness:.9,roughness:.25});
+ const bx=(w,h,d,m,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p||g);
+ const W=.6,F=-.97,Bk=1.62,H=2.05,L=Bk-F,Zm=(F+Bk)/2;
+ bx(1.28,.04,L+.1,RB,0,.02,Zm).castShadow=false;bx(1.5,.03,1.25,RB,0,.015,Bk+.75).castShadow=false;
+ [-1,1].forEach(s=>{const x=s*W;
+  [.32,Bk].forEach(z=>bx(.1,H,.1,BK,x,H/2,z));bx(.08,.08,L,BK,x,H,Zm);bx(.07,.07,L,BK,x,.12,Zm);
+  bx(.03,.64,L-.12,SH,x,.5,Zm);[.24,.56,.82].forEach(y=>bx(.05,.05,L-.12,BK,x+s*.02,y,Zm));
+  for(let i=0;i<4;i++){const f=bx(.05,.32,.25,RB,x+s*.045,1.07,F+.34+i*.3);f.rotation.z=-s*.14}
+  bx(.06,.05,L-.12,BK,x+s*.02,1.28,Zm);[1.52,1.8].forEach(y=>{const t=mesh(Cy(.03,.03,L,12),BK,x,y,Zm,g);t.rotation.x=Math.PI/2});
+  const c1=mesh(Cy(.042,.042,.55,16),YL,x+s*.1,.2,Bk-.5,g);c1.rotation.x=Math.PI/2;const c2=mesh(Cy(.016,.016,.45,10),ST,x+s*.1,.2,Bk-1,g);c2.rotation.x=Math.PI/2;
+  bx(.04,.3,.04,YL,x+s*.07,1.66,Bk-.2);
+  /* pescoceira: coluna vermelha e folha com vão para o pescoço */
+  bx(.2,H+.12,.12,RD,s*(W+.02),(H+.12)/2,F);bx(.28,1.3,.05,RD,s*.37,1,F);bx(.3,.06,.07,BK,s*.37,.36,F);bx(.3,.06,.07,BK,s*.37,1.66,F);bx(.05,.05,.22,YL,s*.5,1.25,F+.12);
+  /* guias da porteira traseira */
+  bx(.08,.95,.08,BK,x,H+.45,Bk)});
+ bx(1.44,.14,.14,RD,0,H+.05,F);const arm=bx(.05,.05,.9,YL,.35,H+.25,F+.35);arm.rotation.x=-.45;
+ bx(1.3,.08,.08,BK,0,H,Bk);bx(1.3,.08,.08,BK,0,H+.95,Bk);
+ /* porteira traseira tipo guilhotina, erguida para o trabalho do inseminador */
+ const gt=new THREE.Group();gt.position.set(0,H+.45,Bk-.07);g.add(gt);[.33,-.33].forEach(y=>bx(1.12,.06,.05,RD,0,y,0,gt));[-.53,.53].forEach(x=>bx(.06,.72,.05,RD,x,0,0,gt));for(let i=-2;i<=2;i++)bx(.035,.6,.03,BK,i*.2,0,0,gt);
+ rects.push([cx-.74,cx+.74,cz+F-.09,cz+Bk+.06]);return g}
+/* botijão criogênico de sêmen */
+function botijao(par,x,z){const g=new THREE.Group();g.position.set(x,0,z);par.add(g);const al=M(0xd3d8dc,{metalness:.85,roughness:.3}),bl=M(0x0077c8,{roughness:.45}),dk=M(0x2a2e33,{roughness:.6});
+ mesh(Cy(.25,.25,.05,28),dk,0,.025,0,g);mesh(Cy(.24,.235,.56,32),al,0,.33,0,g);const sh=mesh(new THREE.SphereGeometry(.24,32,12,0,6.2832,0,Math.PI/2),al,0,.61,0,g);sh.scale.y=.42;
+ mesh(Cy(.245,.245,.07,32),bl,0,.42,0,g);mesh(Cy(.07,.075,.12,20),al,0,.75,0,g);mesh(Cy(.095,.09,.07,24),bl,0,.84,0,g);
+ [-1,1].forEach(s=>{const h=mesh(new THREE.TorusGeometry(.06,.012,8,20,Math.PI),dk,s*.2,.66,0,g);h.rotation.y=Math.PI/2});
+ rects.push([x-.3,x+.3,z-.3,z+.3])}
+function curral(){const cg=new THREE.Group();G.add(cg);POSTS=[];
+ const mt={board:M(0xffffff,{map:boardT(),roughness:.85}),pipe:M(0xc2c9ce,{metalness:.75,roughness:.32}),post:M(0x6f5643,{roughness:.92})};
+ const W=CUR.x1-CUR.x0,D=CUR.z1-CUR.z0,sT=soilT();sT.repeat.set(W/4.2,D/4.2);
+ const gr=mesh(new THREE.PlaneGeometry(W+.5,D+.5),M(0xffffff,{map:sT,roughness:1,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),(CUR.x0+CUR.x1)/2,.012,(CUR.z0+CUR.z1)/2,cg);gr.rotation.x=-Math.PI/2;gr.castShadow=false;
+ /* área de trabalho coberta: piso de concreto, pilares, terças e telhado metálico */
+ const R=ROOF,rw=R.x1-R.x0,rd=R.z1-R.z0,cT=concT();cT.repeat.set((rw+.4)/2,(rd+.4)/2);
+ const cc=mesh(new THREE.PlaneGeometry(rw+.4,rd+.4),M(0xffffff,{map:cT,roughness:.92,envMapIntensity:.4,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),(R.x0+R.x1)/2,.022,(R.z0+R.z1)/2,cg);cc.rotation.x=-Math.PI/2;cc.castShadow=false;
+ const col=M(0x46515b,{metalness:.55,roughness:.45}),hz=z=>R.h0+(R.h1-R.h0)*(z-R.z0)/rd;
+ [[R.x0,R.z0],[R.x1,R.z0],[R.x0,R.z1],[R.x1,R.z1],[(R.x0+R.x1)/2,R.z0],[(R.x0+R.x1)/2-.3,R.z1]].forEach(p=>{const h=hz(p[1]);mesh(new THREE.BoxGeometry(.16,h,.16),col,p[0],h/2,p[1],cg);mesh(new THREE.BoxGeometry(.3,.04,.3),col,p[0],.02,p[1],cg);rects.push([p[0]-.14,p[0]+.14,p[1]-.14,p[1]+.14])});
+ [R.z0,R.z1].forEach(z=>mesh(new THREE.BoxGeometry(rw+.3,.16,.12),col,(R.x0+R.x1)/2,hz(z)-.02,z,cg));
+ const th=Math.atan((R.h0-R.h1)/rd),rl=rd/Math.cos(th)+.7;
+ for(let x=R.x0;x<=R.x1+.01;x+=rw/4){const r=mesh(new THREE.BoxGeometry(.08,.12,rl),col,x,(R.h0+R.h1)/2+.05,(R.z0+R.z1)/2,cg);r.rotation.x=th}
+ const rT=roofT();rT.repeat.set((rw+.8)/.16,1);const rg=new THREE.PlaneGeometry(rw+.8,rl);rg.rotateX(-Math.PI/2);
+ const roof=mesh(rg,M(0xffffff,{map:rT,metalness:.5,roughness:.42,side:THREE.DoubleSide,envMapIntensity:.6}),(R.x0+R.x1)/2,(R.h0+R.h1)/2+.13,(R.z0+R.z1)/2,cg);roof.rotation.x=th;
+ /* luminárias de LED sob o telhado */
+ const led=M(0xffffff,{emissive:0xfff4e0,emissiveIntensity:1.1});[-2.6,-.2].forEach(x=>[-.6,2].forEach(z=>{const o=mesh(new THREE.BoxGeometry(1.1,.04,.12),led,x,hz(z)-.1,z,cg);o.castShadow=false}));
+ /* faixa azul e placa da marca na frente da cobertura */
+ mesh(new THREE.BoxGeometry(rw+.8,.24,.05),M(0x0077c8,{roughness:.5}),(R.x0+R.x1)/2,R.h1+.02,R.z1+.37,cg);
+ const bd=new THREE.Group();bd.position.set((R.x0+R.x1)/2-.3,R.h1-.42,R.z1+.03);cg.add(bd);mesh(new THREE.BoxGeometry(1.5,.44,.04),M(0xffffff,{roughness:.6}),0,0,0,bd);
+ const lg=mesh(new THREE.PlaneGeometry(1.36,.37),new THREE.MeshBasicMaterial({map:logoT(),transparent:true,toneMapped:false}),0,0,.022,bd);lg.castShadow=false;
+ [-.6,.6].forEach(x=>mesh(Cy(.008,.008,.3,6),col,x,.36,0,bd));
+ tronco(cg,TRC.x,TRC.z);botijao(cg,1.05,2.95);
+ /* cercas: perímetro de réguas, porteira de tubos na entrada e curral de espera com frente em tubos */
+ const X0=CUR.x0,X1=CUR.x1,Z0=CUR.z0,Z1=CUR.z1;
+ fence(cg,mt,X0,Z0,X1,Z0,'wood');fence(cg,mt,X0,Z0,X0,Z1,'wood');fence(cg,mt,X0,Z1,-1.4,Z1,'wood');fence(cg,mt,-1.4,Z1,1.4,Z1,'pipe');fence(cg,mt,1.4,Z1,X1,Z1,'wood');
+ fence(cg,mt,X1,Z0,X1,1.0,'wood');fence(cg,mt,X1,7.0,X1,Z1,'wood');
+ fence(cg,mt,PEN.x0,PEN.z1,X1,PEN.z1,'pipe');fence(cg,mt,PEN.x0,Z0,PEN.x0,PEN.z1,'wood');
+ {const br=mesh(Cy(.028,.028,2.95,8),mt.pipe,0,.93,Z1,cg);br.rotation.z=-Math.atan2(2.8,1.02)}
+ const pm=new THREE.InstancedMesh(Cy(.085,.1,1.78,12),mt.post,POSTS.length),d=new THREE.Object3D();
+ POSTS.forEach((p,i)=>{d.position.set(p[0],.89,p[1]);d.rotation.set((Math.random()-.5)*.03,Math.random()*6.28,(Math.random()-.5)*.03);d.updateMatrix();pm.setMatrixAt(i,d.matrix)});pm.castShadow=pm.receiveShadow=true;cg.add(pm);
+ lin(cg);return cg}
+function labBuilding(){const g=new THREE.Group();g.position.set(9,0,4);G.add(g);
  const wl=M(0xf4efe6,{roughness:.9}),wd=M(0xffffff,{map:woodTex(),roughness:.8}),gl=M(0xa9d9dc,{roughness:.1,metalness:.1,emissive:0xffd49a,emissiveIntensity:.32,clearcoat:.8}),fr=M(0x3d4a52,{roughness:.6}),rf=M(0x55616a,{roughness:.85});
  mesh(new THREE.BoxGeometry(4.8,3,5.6),wl,0,1.5,0,g);mesh(new THREE.BoxGeometry(5.6,.24,6.4),rf,0,3.1,0,g);mesh(new THREE.BoxGeometry(5.62,.1,6.42),wd,0,2.95,0,g);
  [-2.25,2.25].forEach(z=>mesh(new THREE.BoxGeometry(.06,2.9,1.1),wd,-2.43,1.45,z,g));
@@ -168,7 +281,7 @@ function flowers(){const fg=new THREE.CylinderGeometry(.03,.012,.012,7);fg.trans
  mesh(new THREE.BoxGeometry(.03,.38,1.26),M(0xffffff,{roughness:.6}),-2.465,2.62,0,g);
  [-1.05,1.05].forEach(z=>{mesh(new THREE.BoxGeometry(.5,.42,.5),wd,-2.95,.21,z,g);bush(g,-2.95,.62,z,.26)});
  for(let i=0;i<6;i++){const s=mesh(Cy(.32,.34,.06,20),M(0xdcd3c2,{roughness:.95}),-3.5-i*.75,.03,(i%2?.18:-.12),g);s.castShadow=false;s.scale.z=.8}
- lin(g);const d=new THREE.Object3D();d.position.set(-2.9,1,0);g.add(d);OBJ.labDoor={o:d,r:1.5,h:1.5};rects.push([6.45,11.5,1.1,6.9])}function fieldTable(){const g=new THREE.Group();g.position.set(-2.6,0,3.3);g.rotation.y=.35;G.add(g);
+ lin(g);const d=new THREE.Object3D();d.position.set(-2.9,1,0);g.add(d);OBJ.labDoor={o:d,r:1.5,h:1.5};rects.push([6.45,11.5,1.1,6.9])}function fieldTable(){const g=new THREE.Group();g.position.set(-.25,0,2.35);g.rotation.y=.18;G.add(g);
  const tp=M(0xffffff,{map:woodTex(),roughness:.75}),st=M(0x6b5a48,{roughness:.7});
  mesh(new THREE.BoxGeometry(1.7,.05,.8),tp,0,.9,0,g);mesh(new THREE.BoxGeometry(1.6,.03,.7),tp,0,.3,0,g);
  [[-.8,-.36],[.8,-.36],[-.8,.36],[.8,.36]].forEach(c=>mesh(Cy(.022,.022,.9,10),st,c[0],.45,c[1],g));
@@ -181,13 +294,21 @@ function flowers(){const fg=new THREE.CylinderGeometry(.03,.012,.012,7);fg.trans
 function drawCal(){if(!calT)return;const x=calT.x;x.fillStyle='#fff';x.fillRect(0,0,256,256);x.fillStyle='#0077c8';x.fillRect(0,0,256,64);
  x.fillStyle='#fff';x.font='700 30px Inter,sans-serif';x.textAlign='center';x.fillText('PROTOCOLO',128,44);x.fillStyle='#0b2b45';x.font='800 120px Inter,sans-serif';x.fillText('D'+calDay,128,200);
  x.fillStyle='#41b6e6';const m=mis.cal;for(let i=0;i<=m;i++){x.globalAlpha=i<=calDay?1:.25;x.beginPath();x.arc(128+(i-m/2)*20,236,6,0,7);x.fill()}x.globalAlpha=1;x.textAlign='left';calT.t.needsUpdate=true}
-function ensureCart(){if(cart||!chosen)return;rig=chosen;mon=cartUS();cart=rig.children[rig.children.length-1];cart.position.set(-.45,0,-1.5);cart.rotation.y=-.95;cart.scale.setScalar(1.1);drawUS(mon,mis.tube?'opu':'us',0,0);
+function ensureCart(){if(cart||!chosen)return;rig=chosen;mon=cartUS();cart=rig.children[rig.children.length-1];chosen.remove(cart);G.add(cart);
+ /* carrinho do ultrassom ao lado do tronco, com o monitor virado para quem trabalha atrás da vaca */
+ cart.position.set(TRC.x-1.22,0,TRC.z+1.25);cart.rotation.y=.85;cart.scale.setScalar(1.1);drawUS(mon,mis.tube?'opu':'us',0,0);
  if(mis.tube&&!G2.gone.has('tubo')&&heldKind!=='tubo'){const tb=item('tubo');tb.position.set(.2,.72,.08);cart.add(tb);OBJ['item:tubo']={o:tb,r:1.8,h:.6}}}
+/* posições das vacas no curral de espera (de frente para a cerca de tubos) */
+const penXs=n=>n===2?[1.5,4.4]:[.8,3.15,5.5],PENZ=-5.8;
 function buildField(){clearG();upd=()=>{};envField();pasture();EYES=[];OBJ={};rects=[];circles=[];cows=[];cart=null;mon=null;chosen=null;calT=null;
- B=[-10,10,-7.3,10];labBuilding();fieldTable();flowers();
- if(G2.cow){chosen=makeCow(G2.cow.x,G2.cow.z,G2.cow.ry,G2.cow.thin);cows=[chosen];ensureCart();if(G2.cow.label)sign(G2.cow.label,G,G2.cow.x+1.2,1.6,G2.cow.z+.5,-.2,1.1)}
- else{const ch=mis.tasks[0],n=ch.o.length,xs=n===2?[-2.2,2.6]:[-3.6,.4,4.4];ch.o.forEach((t,i)=>{const c=makeCow(xs[i],-1.4,-Math.PI/2+(i-1)*.12,ch.thin&&ch.thin[i]);c.userData.i=i;cows.push(c);
-  const s=sign(t,G,xs[i]+1.25,1.62,-.7,-.15,1.15);c.userData.sign=s;OBJ['sign:'+i]={o:s.children[0],r:1.9,h:.6,i}})}
+ B=[CUR.x0+.35,CUR.x1-.35,CUR.z0+.35,CUR.z1-.35];curral();labBuilding();fieldTable();flowers();
+ const ch=mis.tasks[0],xs=penXs(ch.o.length),c=G2.cow;
+ if(c){chosen=makeCow(TRC.x,TRC.z,Math.PI/2,c.thin,c.tag);cows=[chosen];ensureCart();
+  if(c.label)sign(c.label,G,TRC.x+1.1,1.75,TRC.z+.35,.55,1.0);
+  /* o restante do lote segue no curral de espera */
+  ch.o.forEach((t,i)=>{if(c.label||i!==c.i)makeCow(xs[i],PENZ,-Math.PI/2+(i-1)*.1,ch.thin&&ch.thin[i],i)})}
+ else ch.o.forEach((t,i)=>{const cw=makeCow(xs[i],PENZ,-Math.PI/2+(i-1)*.1,ch.thin&&ch.thin[i],i);cw.userData.i=i;cows.push(cw);
+  const s=sign(t,G,xs[i],1.62,PEN.z1+.22,0,1.05);cw.userData.sign=s;OBJ['sign:'+i]={o:s.children[0],r:2.1,h:.6,i}});
  if(chosen)OBJ.rear={o:chosen.userData.rear,r:1.7,h:.75};world='campo'}
 
 /* ---------- laboratório ---------- */
@@ -272,16 +393,32 @@ function loadP(){try{return JSON.parse(localStorage.getItem(PK))||{}}catch(e){re
 function saveP(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}}
 function saveTask(){if(!MK)return;const a=loadP(),p=a[MK]||{};p.ti=ti;p.st={gone:[...G2.gone],cow:G2.cow,tubeFill:G2.tubeFill,embReady:G2.embReady,temp:G2.temp,held:heldKind};a[MK]=p;saveP(a)}
 window.renderProgress=function(){const a=loadP();document.querySelectorAll('#cards .mc').forEach(b=>{const k=b.dataset.k,m=MIS[k];if(!m)return;const p=a[k]||{},n=m.tasks.length,run=(p.ti||0)>0,fr=run?p.ti/n:(p.done?1:0);
- const rf=b.querySelector('.rf');if(rf)rf.style.strokeDashoffset=213.6*(1-fr);const s=b.querySelector('.mst');if(s)s.textContent=run?`Continuar · tarefa ${p.ti+1}/${n}`:(p.done?'Concluída ✓':'')})};
+ const rf=b.querySelector('.rf');if(rf)rf.style.strokeDashoffset=213.6*(1-fr);const s=b.querySelector('.mst');if(s)s.textContent=run?`Em andamento · tarefa ${p.ti+1}/${n}`:(p.done?'Concluída ✓':'')})};
+/* missão em andamento: a tela de seleção pergunta se o jogador quer continuar ou reiniciar */
+window.missionProgress=function(k){const m=MIS[k],p=loadP()[k];return m&&p&&p.ti>0&&p.ti<m.tasks.length&&p.st?{ti:p.ti,n:m.tasks.length,t:m.t}:null};
+window.resetMission=function(k){const a=loadP();a[k]={done:!!(a[k]&&a[k].done),ti:0};saveP(a)};
+/* ---------- tela cheia (celular) ---------- */
+const DE=document.documentElement,fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,
+ FSOK=!!(DE.requestFullscreen||DE.webkitRequestFullscreen),IOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),
+ STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,LAND=()=>innerWidth>innerHeight;
+function goFull(){if(fsEl())return;try{const r=DE.requestFullscreen?DE.requestFullscreen({navigationUI:'hide'}):DE.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function fsUI(){const b=q('#fs');if(!b)return;const show=TOUCH&&on&&!STANDALONE&&!fsEl()&&(FSOK||IOS);b.hidden=!show;b.classList.toggle('pulse',show&&LAND());if(!show)q('#fsTip').hidden=true}
+q('#fs').addEventListener('click',()=>{if(FSOK)goFull();else{const t=q('#fsTip');t.hidden=!t.hidden}});
+q('#fsTipX').addEventListener('click',()=>{q('#fsTip').hidden=true});
+['fullscreenchange','webkitfullscreenchange','resize','orientationchange'].forEach(n=>addEventListener(n,()=>setTimeout(fsUI,120)));
+document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);
+/* ao virar o celular na horizontal, o primeiro toque na cena já expande a tela (o navegador exige um toque) */
+let autoFs=false;addEventListener('orientationchange',()=>{autoFs=false});
+q('#stage').addEventListener('pointerdown',()=>{if(!TOUCH||!FSOK||autoFs||fsEl()||!on||!LAND())return;autoFs=true;goFull()},true);
 /* ---------- fluxo das tarefas ---------- */
-function spawn(w,from){if(w==='lab'){P.x=0;P.z=2.4;P.yaw=0;P.pitch=-.1}else if(from==='lab'){P.x=5.6;P.z=4;P.yaw=Math.PI/2+.35;P.pitch=-.1}else{P.x=.2;P.z=7.6;P.yaw=0;P.pitch=-.1}}
+function spawn(w,from){if(w==='lab'){P.x=0;P.z=2.4;P.yaw=0;P.pitch=-.1}else if(from==='lab'){P.x=5.6;P.z=4;P.yaw=Math.PI/2+.35;P.pitch=-.1}else{P.x=.3;P.z=7.4;P.yaw=0;P.pitch=-.1}}
 function goTask(i){ti=i;tk=mis.tasks[i];st.p=0;busy=true;saveTask();if(tk.act==='days'){calDay=0;drawCal()}
  const show=()=>{mode='walk';if(!targets().length&&tk.act!=='go'&&world===tk.w){tk.w==='lab'?buildLab():buildField()}setMarkers();sayIn();setTimeout(()=>{busy=false},450)};
  if(world!==tk.w){const from=world;fade(()=>{tk.w==='lab'?buildLab():buildField();if(from!=='micro'||tk.w!=='lab')spawn(tk.w,from);show()})}else show()}
 function done(){if(busy)return;busy=true;holding=0;if(tk.ok)toast(tk.ok);sayOut();
  if(['use','hold','micro'].includes(tk.act)&&heldKind){G2.gone.add(heldKind);holdItem(null)}
  if(tk.scene==='emb')G2.embReady=1;
- if(tk.act==='go'&&tk.tgt==='porta'&&mis===MIS.piv)G2.cow={x:0,z:-1.4,ry:-Math.PI/2,label:'Receptora'};
+ if(tk.act==='go'&&tk.tgt==='porta'&&mis===MIS.piv)G2.cow={label:'Receptora',tag:3};
  markers.forEach(m=>{G.remove(m.a);G.remove(m.r)});markers=[];
  setTimeout(()=>{ti+1<mis.tasks.length?goTask(ti+1):fim()},tk.act==='go'?350:1100)}
 function press(){if(!on||mode!=='walk'||busy||!tk)return;const n=near();
@@ -296,9 +433,10 @@ function press(){if(!on||mode!=='walk'||busy||!tk)return;const n=near();
  else if(tk.act==='temp')openTemp();
  else if(tk.act==='micro')enterMicro()}
 function chooseCow(i){if(tk.r!==undefined&&i!==tk.r){toast(tk.no,'warn');return}
- const c=cows[i];if(!c){done();return}chosen=c;G2.cow={x:c.position.x,z:c.position.z,ry:c.rotation.y,thin:tk.thin&&tk.thin[i]};
- cows.forEach((o,j)=>{if(j!==i){fadeOut(o,900);if(o.userData.sign)fadeOut(o.userData.sign,600)}else if(o.userData.sign)fadeOut(o.userData.sign,600)});cows=[c];
- Object.keys(OBJ).forEach(k=>{if(k.startsWith('sign:'))delete OBJ[k]});OBJ.rear={o:c.userData.rear,r:1.7,h:.75};ensureCart();done()}
+ const c=cows[i];G2.cow={thin:tk.thin&&tk.thin[i],i,tag:i};if(!c){done();return}
+ cows.forEach(o=>{if(o.userData.sign)fadeOut(o.userData.sign,600)});Object.keys(OBJ).forEach(k=>{if(k.startsWith('sign:'))delete OBJ[k]});done();
+ /* o animal escolhido é conduzido do curral de espera ao tronco de contenção */
+ const m0=mis;setTimeout(()=>{if(!on||mis!==m0||world!=='campo')return;fade(()=>{buildField();setMarkers()});setTimeout(()=>{if(on&&mis===m0)toast('Animal conduzido ao tronco de contenção.','info')},2700)},520)}
 function glow(p){const g=mesh(Sp(.07,16,12),GL,p.x,p.y,p.z);tween(1.2,k=>{g.scale.setScalar(1+k*2.5);g.material.opacity=1-k;g.material.transparent=true},()=>G.remove(g))}
 function openTemp(){const tp=q('#tp'),r=q('#tpR'),o=q('#tpV');tp.hidden=false;r.value=37;const up=()=>{const v=+r.value;o.textContent=v.toFixed(1).replace('.',',')+' °C';drawIncS(v)};up();r.oninput=up;r.focus();
  q('#tpOk').onclick=()=>{const v=+r.value;if(Math.abs(v-38.5)<=.4){G2.temp=v;tp.hidden=true;done()}else toast(v>38.5?'Quente demais: os oócitos não amadurecem direito. Reduza.':'Frio demais: a maturação fica lenta. Aumente.','warn')}}
@@ -353,7 +491,7 @@ function tick(t){if(!on)return;const dt=Math.min(.05,Math.max(0,t-lastT));lastT=
  if(world==='campo'||world==='lab'){if(world==='campo'&&cows.length)cowAnim(cowGeo(),t,false)}
  if(mode==='walk'||mode==='fim'){
   let f=(keys.f?1:0)-(keys.b?1:0)-joy.y,s=(keys.r?1:0)-(keys.l?1:0)+joy.x;const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
-  if(mode==='fim'){f=s=0}const sp=(keys.run?3.6:2.3)*dt,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
+  if(mode==='fim'){f=s=0}const sp=(keys.run?4.6:3.1)*dt,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   P.x+=(-sy*f+cy*s)*sp;P.z+=(-cy*f-sy*s)*sp;const mv=Math.hypot(f,s);P.bob+=mv*dt*9;collide();
   C.position.set(P.x,1.62+Math.sin(P.bob)*.025*Math.min(1,mv),P.z);C.rotation.set(P.pitch,P.yaw,0,'YXZ');C.updateMatrixWorld();
   if(tk&&tk.act==='hold'&&mode==='walk'&&!busy){const n=near();if(holding&&n){st.p=Math.min(1,st.p+dt/2.6);if(st.p>=1)done()}}
@@ -378,8 +516,8 @@ window.startGame=function(k){mis=MIS[k];if(!mis)return;if(document.activeElement
  spawn(mis.tasks[start].w);
  ['#act','#edge'].forEach(s=>q(s).hidden=true);q('#joy').hidden=!TOUCH||NOGL;q('#fim').hidden=true;q('#tp').hidden=true;q('#skip').hidden=true;q('#stage').classList.remove('micro');
  const c=q('#ctrl');c.textContent=NOGL?'Modo simplificado: toque em Concluir para avançar':TOUCH?'Use o controle para andar · arraste a tela para olhar':'WASD ou setas para andar · arraste para olhar · E para interagir';c.classList.remove('off');
- q('#nogl').hidden=!NOGL;goTask(start);if(start)setTimeout(()=>toast('Continuando de onde você parou','info'),1000)};
-window.stopGame=function(){on=false;mode='off';holding=0;Object.keys(keys).forEach(k=>keys[k]=0);markers=[];q('#fim').hidden=true;q('#tp').hidden=true;q('#skip').hidden=true;q('#stage').classList.remove('micro');q('#say').className='say hide'};
+ q('#nogl').hidden=!NOGL;autoFs=false;fsUI();setTimeout(fsUI,600);goTask(start);if(start)setTimeout(()=>toast('Continuando de onde você parou','info'),1000)};
+window.stopGame=function(){on=false;mode='off';holding=0;q('#fs').hidden=true;q('#fsTip').hidden=true;Object.keys(keys).forEach(k=>keys[k]=0);markers=[];q('#fim').hidden=true;q('#tp').hidden=true;q('#skip').hidden=true;q('#stage').classList.remove('micro');q('#say').className='say hide'};
 q('#fimBack').onclick=()=>q('#back').click();
 q('#fimGo').href=SITE;
 })();

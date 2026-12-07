@@ -23,6 +23,20 @@ Abertura, missões e jogo em primeira pessoa
 - Uma seta azul sobre o alvo (e na borda da tela, quando ele está fora de vista) indica o próximo passo. As instruções entram e saem da tela em balões.
 - Ao concluir, uma tela final traz o link para santorebanho.com e o botão para voltar às missões.
 
+Curral de manejo (cenário do campo)
+- O campo virou um curral de manejo, como os de fazendas e centrais de IATF/TE: área de trabalho coberta com piso de concreto e telhado metálico, placa da marca, luminárias de LED.
+- Tronco de contenção metálico: pescoceira vermelha na frente (a cabeça da vaca fica para fora), porteira traseira tipo guilhotina erguida para o inseminador, laterais com portinholas, piso e tapete emborrachados, cilindros e alavancas amarelos.
+- Curral de espera com frente em tubos galvanizados: o lote fica ali e o animal escolhido é conduzido ao tronco. Cercas de réguas de madeira em mourões de eucalipto, porteira de entrada, botijão de sêmen ao lado da mesa, carrinho do ultrassom ao lado do tronco e laboratório anexo.
+- Cada vaca tem brinco de identificação próprio (bandeira numerada numa orelha e botão eletrônico na outra), em cores diferentes.
+- Texturas feitas em canvas com gradientes suaves (sem serrilhado) e cercas com mourões instanciados, para manter o jogo leve.
+
+Outras mudanças
+- Mão: só a direita, com luva branca de cano longo.
+- Ao abrir uma missão em andamento, o jogo pergunta se o jogador quer continuar da tarefa em que parou ou reiniciar.
+- Velocidade de caminhada maior (3,1 m/s; 4,6 m/s correndo com Shift).
+- Celular: botão "Tela cheia" no topo; ao deitar o celular, o primeiro toque na cena já expande a tela. No iPhone (o Safari não permite tela cheia em sites), o botão explica como adicionar à Tela de Início, de onde o jogo abre sem barra.
+- Celular: instruções das tarefas compactas (no máximo duas linhas de explicação) e, com o celular deitado, numa faixa no topo entre os botões.
+
 Pendências (ver diagnóstico)
 - Validar com a equipe técnica os tempos, temperaturas, a progressão de células por dia e os protocolos.
 - Logotipo oficial, HEX da marca, licenças das fontes, do modelo da casa e da vaca.

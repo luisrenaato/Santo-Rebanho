@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Santo Rebanho"><meta name="theme-color" content="#0b2b45">
 <title>Santo Rebanho — Simulador 3D</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="jogo.css"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Miriam+Libre:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -143,11 +144,13 @@ body[data-v="home"] main{max-width:none;padding:0}
 <h1 class="mtt">Escolha sua missão</h1>
 <p class="mld">Cada missão percorre um processo da reprodução bovina, etapa por etapa, em 3D.</p>
 <div class="mgrid" id="cards"></div>
+<div id="rs" class="rs" hidden><div class="rs-card" role="dialog" aria-modal="true" aria-labelledby="rsT"><button class="rs-x" id="rsX" aria-label="Fechar">×</button><p class="rs-k">Missão em andamento</p><h2 id="rsT"></h2><p class="rs-d" id="rsD"></p><div class="rs-bar"><i id="rsBar"></i></div><button class="rs-go" id="rsGo">Continuar de onde parei</button><button class="rs-bk" id="rsNew">Reiniciar missão</button></div></div>
 <p class="mnote">Simulação educativa e simplificada, feita para apresentar os processos. Etapas, prazos e valores reais são definidos pela equipe técnica da Santo Rebanho e ainda serão validados por ela.</p>
 </div>
 </section>
 <section id="sim" hidden>
-<div class="top2"><button class="link" id="back">← Voltar</button><span class="k" id="kk"></span></div>
+<div class="top2"><button class="link" id="back">← Voltar</button><button id="fs" class="fsb" hidden aria-label="Expandir para tela cheia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tela cheia</span></button><span class="k" id="kk"></span></div>
+<div id="fsTip" class="fstip" role="dialog" aria-label="Como jogar em tela cheia" hidden><b>Jogar em tela cheia no iPhone</b><span>O Safari não deixa sites esconderem a barra. Toque em <i>Compartilhar</i> e depois em <i>Adicionar à Tela de Início</i>: o jogo abre de lá sem barra nenhuma.</span><button id="fsTipX">Entendi</button></div>
 <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Cena 3D da etapa atual. Arraste para girar; use a roda do mouse ou dois dedos para aproximar."></canvas><span class="chip">Simulação simplificada</span><div id="cap" class="cap" hidden><b id="capA"></b><span id="capB"></span></div><div id="flash" class="flash"></div>
 <div id="ld" class="ovl" hidden><i class="spin"></i><span>Carregando o ambiente 3D…</span></div>
 <div id="nogl" class="ovl" hidden><span>Não foi possível exibir o 3D neste dispositivo ou conexão. Você ainda pode percorrer as etapas.</span></div>
@@ -252,8 +255,8 @@ const dome=new THREE.Mesh(new THREE.SphereGeometry(80,32,16),new THREE.MeshBasic
 const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:SUNT,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sun.position.set(-22,7,-60);sun.scale.set(55,55,1);G.add(sun);
 [[-34,-3,-58,30,.3],[16,-3,-62,36,.25],[48,-3,-52,24,.3]].forEach(h=>{const m=mesh(Sp(1,24,12),M(0x6e8f84,{roughness:1}),h[0],h[1],h[2]);m.scale.set(h[3],h[3]*h[4],h[3]*.6);m.castShadow=false});
 barn(-8.5,-17.5,.5);
-const fm=M(0x7a5a3a,{roughness:.95});for(let i=-9;i<=9;i++)mesh(new THREE.BoxGeometry(.12,1.1,.12),fm,i*1.2,.55,-8);
-[.5,.9].forEach(y=>mesh(new THREE.BoxGeometry(22,.07,.06),fm,0,y,-8));
+
+
 TR.length=0;[[8,-17,1.3,0],[14,-24,1.7,1],[-19,-27,1.9,2],[3,-31,1.5,3]].forEach(t=>tree(t[0],t[1],t[2],t[3]))}
 let ENVG=null,EYETX=null;
 function clearG(){G.children.slice().forEach(o=>{G.remove(o);if(o===ENVG)return;o.traverse(x=>{if(x.geometry&&x.geometry!==COW)x.geometry.dispose();const m=x.material;if(m)(Array.isArray(m)?m:[m]).forEach(y=>{if(y.map&&y.map.isCanvasTexture)y.map.dispose();y.dispose()});if(x.isInstancedMesh)x.dispose()})})}
@@ -262,7 +265,7 @@ const gt=(()=>{const c=document.createElement('canvas');c.width=c.height=256;con
 for(let i=0;i<7000;i++){x.strokeStyle='hsl('+(78+Math.random()*30)+','+(40+Math.random()*25)+'%,'+(26+Math.random()*18)+'%)';x.lineWidth=1+Math.random()*1.5;const a=Math.random()*256,b=Math.random()*256;x.beginPath();x.moveTo(a,b);x.lineTo(a+(Math.random()-.5)*6,b-4-Math.random()*10);x.stroke()}
 const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(36,36);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t})();
 mesh(Cy(70,70,.2,64),M(0xffffff,{map:gt,roughness:1,envMapIntensity:.4}),0,-.1,0);
-{const q=matchMedia('(pointer:coarse)').matches?.55:1;grass(30000*q|0,0,9,1);grass(14000*q|0,9,34,1.15)}scenery();ENVG=new THREE.Group();G.children.slice().forEach(c=>ENVG.add(c));G.add(ENVG)}
+{const q=matchMedia("(pointer:coarse)").matches?.55:1;grass(20000*q|0,7,20,1);grass(12000*q|0,20,34,1.15)}scenery();ENVG=new THREE.Group();G.children.slice().forEach(c=>ENVG.add(c));G.add(ENVG)}
 
 function leg(x,z,front,off){
 const hip=new THREE.Group();hip.position.set(x,1.35,z);cw.add(hip);const m=cowM();
@@ -331,7 +334,7 @@ vec3 c0=instanceMatrix[0].xyz,c1=instanceMatrix[1].xyz,c2=instanceMatrix[2].xyz;
 vec3 wv=vec3(1.,0.,.35)*(w*.3*h*h);
 transformed+=vec3(dot(c0,wv),dot(c1,wv),dot(c2,wv))/s2;`)};return m}
 function grass(n,r0,r1,sc){const im=new THREE.InstancedMesh(bladeGeo(),grassMat(),n),d=new THREE.Object3D(),c=new THREE.Color();
-for(let i=0;i<n;i++){const a=Math.random()*6.283,r=Math.sqrt(r0*r0+Math.random()*(r1*r1-r0*r0));
+for(let i=0;i<n;i++){let a,r,k=0;const H=window.GRASS_HOLE;do{a=Math.random()*6.283;r=Math.sqrt(r0*r0+Math.random()*(r1*r1-r0*r0))}while(H&&k++<30&&Math.cos(a)*r>H[0]&&Math.cos(a)*r<H[1]&&Math.sin(a)*r>H[2]&&Math.sin(a)*r<H[3]);
 d.position.set(Math.cos(a)*r,0,Math.sin(a)*r);d.rotation.set((Math.random()-.5)*.35,Math.random()*6.283,(Math.random()-.5)*.35);d.scale.setScalar(sc*(.55+Math.random()*.6));d.updateMatrix();im.setMatrixAt(i,d.matrix);
 c.setRGB(.85+Math.random()*.15,.8+Math.random()*.2,.5+Math.random()*.5);im.setColorAt(i,c)}
 im.frustumCulled=false;im.receiveShadow=true;G.add(im);return im}
@@ -586,7 +589,12 @@ const MS=[
 {k:'iatf',c:'gr',t:'Conduzir uma inseminação',s:'Inseminação artificial em tempo fixo (IATF)',i:SVG('<rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22M11 4v6M21 4v6"/><path d="M11.5 20l3 3 6-6"/>')},
 {k:'te',c:'cy',t:'Preparar uma receptora',s:'Transferência de embriões (TE)',i:SVG('<path d="M16 27S5 20.5 5 12.6A5.6 5.6 0 0 1 16 10a5.6 5.6 0 0 1 11 2.6C27 20.5 16 27 16 27z"/>')}];
 $('#cards').innerHTML=MS.map(m=>`<button class="mc ${m.c}" data-k="${m.k}"><span class="mi">${m.i}<svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle class="rb" cx="36" cy="36" r="34"/><circle class="rf" cx="36" cy="36" r="34"/></svg></span><span><b>${m.t}</b><small>${m.s}</small><em class="mst"></em></span></button>`).join('');
-$('#cards').onclick=e=>{const b=e.target.closest('.mc');if(b)open(b.dataset.k,e.clientX,e.clientY)};
+$('#cards').onclick=e=>{const b=e.target.closest('.mc');if(!b)return;const k=b.dataset.k,p=window.missionProgress&&missionProgress(k);if(p)askResume(b,k,p,e.clientX,e.clientY);else open(k,e.clientX,e.clientY)};
+/* missão em andamento: continuar de onde parou ou reiniciar do zero */
+function askResume(btn,k,p,x,y){const d=$('#rs');$('#rsT').textContent=p.t;$('#rsD').textContent='Você parou na tarefa '+(p.ti+1)+' de '+p.n+'. Quer continuar daí ou começar de novo?';$('#rsBar').style.width=(p.ti/p.n*100)+'%';$('#rsGo').textContent='Continuar da tarefa '+(p.ti+1);
+ const esc=e=>{if(e.key==='Escape')close(true)},close=back=>{d.hidden=true;document.removeEventListener('keydown',esc);if(back)btn.focus()};
+ $('#rsGo').onclick=()=>{close();open(k,x,y)};$('#rsNew').onclick=()=>{resetMission(k);close();open(k,x,y)};$('#rsX').onclick=()=>close(true);d.onclick=e=>{if(e.target===d)close(true)};
+ document.addEventListener('keydown',esc);d.hidden=false;setTimeout(()=>$('#rsGo').focus(),30)}
 /* troca de tela: abertura (intro) → seleção (home) → missão (sim) */
 function view(v){$('#intro').hidden=v!=='intro';$('#home').hidden=v!=='home';$('#sim').hidden=v!=='sim';document.body.dataset.v=v;window.scrollTo(0,0);if(v==='home'&&window.renderProgress)renderProgress()}
 $('#go').onclick=()=>view('home');
