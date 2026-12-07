@@ -77,37 +77,77 @@ function sign(txt,par,x,y,z,ry,w){w=w||1.25;const h=w*.46,g=new THREE.Group();g.
 
 /* o motor trata cores hex como lineares; converte para que a cor exibida seja a escolhida */
 function lin(root){root.traverse(o=>{const m=o.material;if(!m||m===GL||m.isMeshBasicMaterial||m.map||m.userData.lin)return;m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();m.userData.lin=1})}
-/* ---------- mão com luva (primeira pessoa) ---------- */
-/* cápsula lisa ao longo de -z: base com raio r1, ponta com raio r2 */
-function capsule(r1,r2,len,m,par){const p=[],n=6;for(let i=0;i<=n;i++){const a=-Math.PI/2+i/n*Math.PI/2;p.push(new THREE.Vector2(Math.max(1e-4,Math.cos(a)*r1),Math.sin(a)*r1))}
- for(let i=0;i<=n;i++){const a=i/n*Math.PI/2;p.push(new THREE.Vector2(Math.max(1e-4,Math.cos(a)*r2),len+Math.sin(a)*r2))}
- const g=new THREE.LatheGeometry(p,18);g.rotateX(-Math.PI/2);const o=new THREE.Mesh(g,m);par.add(o);return o}
-/* palma macia: esfera deformada em "caixa arredondada", mais estreita no punho e abaulada no dorso */
-function palmGeo(){const g=new THREE.SphereGeometry(1,44,30),p=g.attributes.position,f=v=>Math.sign(v)*Math.pow(Math.abs(v),.55);
- for(let i=0;i<p.count;i++){let x=f(p.getX(i))*.043,y=f(p.getY(i))*.0165,z=f(p.getZ(i))*.047;const t=(z/.047+1)/2,w=1-Math.pow(x/.043,2);x*=1-.17*t;y+=y>0?.0065*w:.0025*w;p.setXYZ(i,x,y,z)}
- g.computeVertexNormals();return g}
-/* só a mão direita, com luva branca de procedimento (cano longo, como a luva de palpação), palma para baixo e estilo cartoon suave */
-function makeHand(){const h=new THREE.Group();C.add(h);if(!C.parent)S.add(C);
- const gm=M(0xf1f4f6,{roughness:.5,clearcoat:.3,clearcoatRoughness:.4,envMapIntensity:.5});
- const hd=new THREE.Group();h.add(hd);
- const pm=new THREE.Mesh(palmGeo(),gm);pm.position.z=-.047;hd.add(pm);
- const th0=mesh(Sp(1,24,16),gm,-.026,-.008,-.03,hd);th0.scale.set(.017,.012,.028);
- /* dedos: indicador, médio, anelar e mínimo (x, comprimento, raio, leque, altura) */
- const F=[[-.0285,.07,.0098,.07,0],[-.0095,.078,.0102,.02,.0005],[.0095,.073,.0098,-.03,0],[.0275,.058,.0087,-.09,-.002]],fj=[];
- F.forEach(f=>{const g=new THREE.Group();g.position.set(f[0],.001+f[4],-.083);g.rotation.y=f[3];hd.add(g);const L=f[1],r=f[2],js=[g];
-  const l1=L*.45,l2=L*.31,l3=L*.24;capsule(r,r*.97,l1,gm,g);const k1=new THREE.Group();k1.position.z=-l1;g.add(k1);capsule(r*.97,r*.92,l2,gm,k1);
-  const k2=new THREE.Group();k2.position.z=-l2;k1.add(k2);capsule(r*.92,r*.86,l3,gm,k2);js.push(k1,k2);fj.push(js)});
- /* polegar */
- const tg=new THREE.Group();tg.position.set(-.034,-.007,-.03);hd.add(tg);capsule(.0122,.0112,.036,gm,tg);
- const tk2=new THREE.Group();tk2.position.z=-.036;tg.add(tk2);capsule(.0112,.0098,.03,gm,tk2);
- /* cano da luva: segue pelo antebraço até sair da tela */
- const cf=capsule(.038,.03,.42,gm,hd);cf.position.set(0,-.002,.42);cf.scale.set(1.12,.8,1);
- hd.rotation.set(.5,.42,-.2);
+/* ---------- luva branca (primeira pessoa, só a mão direita) ----------
+   Malha real de luva (luva.js: 34 mil triângulos, 16 ossos) com pele (skinning). Tecido branco liso, sem o pontilhado da palma.
+   Só o formato da mão aparece (o punho fica fora da tela). Cada mão tem vida própria: respiração, tremor fino,
+   espasmos de dedos, ondas de "tamborilar" e apertos curtos, tudo dentro da faixa de dobra em que a malha não deforma. */
+let GLD=null,GLM=null;
+function gloveData(){if(GLD)return GLD;const L=window.LUVA,bin=atob(L.d),n=L.n,m=L.m,u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+ let o=0;const take=len=>{const b=u8.buffer.slice(o,o+len);o+=len;return b};
+ GLD={L,n,m,P:new Int16Array(take(n*6)),U:new Uint16Array(take(n*4)),D:new Uint8Array(take(n)),SI:new Uint8Array(take(n*4)),SW:new Uint8Array(take(n*4)),F:new Uint16Array(take(m*6))};return GLD}
+function gloveMat(){if(GLM)return GLM;GLM=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.62,metalness:0,reflectivity:.3,clearcoat:0,envMapIntensity:.7,side:THREE.DoubleSide});GLM.skinning=true;GLM.userData.lin=1;return GLM}
+/* quanto mais forte o sol da cena, mais fosca fica a luva (sem reflexo estourado) */
+function gloveSun(){if(!GLM)return;const k=Math.max(0,Math.min(1,(dl.intensity-1)/1.1));GLM.roughness=lerp(.62,.9,k);GLM.envMapIntensity=lerp(.7,.14,k);GLM.reflectivity=lerp(.3,.1,k);GLM.bumpScale=lerp(.14,.08,k)}
+/* side: +1 direita, -1 esquerda (espelhada em x, com a ordem dos triângulos invertida) */
+function buildGlove(side){const d=gloveData(),L=d.L,n=d.n,m=d.m;
+ const pos=new Float32Array(n*3),uv=new Float32Array(n*2),col=new Float32Array(n*3),sw=new Float32Array(n*4),si=new Uint16Array(n*4),Fi=new Uint16Array(m*3);
+ const FAB=new THREE.Color(0xeceff1).convertSRGBToLinear(),PLT=FAB;
+ for(let i=0;i<n;i++){pos[3*i]=d.P[3*i]*1e-4*side;pos[3*i+1]=d.P[3*i+1]*1e-4;pos[3*i+2]=d.P[3*i+2]*1e-4;uv[2*i]=d.U[2*i]/40000-.2;uv[2*i+1]=d.U[2*i+1]/40000-.2;
+  const c=d.D[i]?PLT:FAB;col[3*i]=c.r;col[3*i+1]=c.g;col[3*i+2]=c.b}
+ for(let i=0;i<n*4;i++){si[i]=d.SI[i];sw[i]=d.SW[i]/255}
+ for(let i=0;i<m;i++){Fi[3*i]=d.F[3*i];Fi[3*i+1]=d.F[3*i+(side>0?1:2)];Fi[3*i+2]=d.F[3*i+(side>0?2:1)]}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+ g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));g.setIndex(new THREE.BufferAttribute(Fi,1));g.computeVertexNormals();
+ const bones=[];for(let i=0;i<L.bones.length;i++){const b=new THREE.Bone(),p=L.bones[i],pi=L.par[i],pp=pi>=0?L.bones[pi]:[0,0,0];b.position.set((p[0]-pp[0])*side,p[1]-pp[1],p[2]-pp[2]);if(pi>=0)bones[pi].add(b);bones.push(b)}
+ const grp=new THREE.Group(),hd=new THREE.Group();grp.add(hd);
+ const G=new THREE.Group();G.scale.setScalar(1.1);G.position.set(0,0,.15);hd.add(G);
+ const sm=new THREE.SkinnedMesh(g,gloveMat());sm.add(bones[0]);G.add(sm);
+ hd.rotation.set(.95,.32*side,-.12*side);
+ return{grp,hd,bones,side,sm,st:{fp:[0,0,0,0,0],fv:[0,0,0,0,0],next:.6+Math.random(),rip:3+Math.random()*4,ripT:-1,sq:2+Math.random()*3,sqT:-1,t:0,ph:[0,1.7,3.1,4.4,5.6].map(v=>v+(side<0?.9:0))}}}
+function makeHand(){
+ if(!window.LUVA||NOGL)return{visible:true,userData:{rest:new V3(.21,-.2,-.48),curl:0,glove:0,hd:{add(){}}},position:{set(){},copy(){}},scale:{setScalar(){}}};
+ const R=buildGlove(1),h=new THREE.Group();h.add(R.grp);
+ C.add(h);if(!C.parent)S.add(C);h.updateMatrixWorld(true);R.sm.bind(new THREE.Skeleton(R.bones));
  h.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false});lin(h);
- h.userData={rest:new V3(.21,-.2,-.48),fj,tg,tk2,hd,curl:0};h.position.copy(h.userData.rest);poseHand(0,h);return h}
-/* pose: k=0 mão relaxada, k=1 segurando */
-function poseHand(k,hh){const u=(hh||hand).userData;u.fj.forEach((js,i)=>{js[0].rotation.x=-.1-k*(.95+i*.06);js[1].rotation.x=-.16-k*1.1;js[2].rotation.x=-.1-k*.75});
- u.tg.rotation.set(-.1-k*.35,.75-k*.45,.55+k*.15);u.tk2.rotation.set(-.1-k*.4,-.25,0)}/* materiais que o jogador pega: o eixo longo aponta para a frente (-z) */
+ h.userData={rest:new V3(.19,-.12,-.48),glove:1,R,hd:R.hd,curl:0};h.position.copy(h.userData.rest);poseHand(0,h);return h}
+const sm01=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+let applyT=0;
+/* pose de uma mão: k=0 relaxada e viva, k=1 punho firme. g = gesto (empurrar/encaixar, girar, varrer, apertar) */
+function poseOne(H,k,reachV,dipV,T,dt,lag,g){const B=H.bones,fs=H.st,sd=H.side,ez=sm01,calm=1-k*.8;
+ fs.next-=dt;if(fs.next<=0){const nn=Math.random()<.35?2:1;for(let q=0;q<nn;q++){const i=(Math.random()*5)|0;fs.fv[i]+=(Math.random()<.85?-1:.4)*(2.6+Math.random()*1.7)*calm;if(i===0)fs.fv[4]-=1.3*calm}fs.next=.3+Math.random()*1.1}
+ fs.rip-=dt;if(fs.rip<=0&&fs.ripT<0){fs.ripT=0;fs.rip=4+Math.random()*5}
+ if(fs.ripT>=0){const a=fs.ripT;fs.ripT+=dt;for(let i=0;i<4;i++){const ts=i*.11;if(a<ts&&fs.ripT>=ts)fs.fv[i]-=3.8*calm}if(fs.ripT>.7)fs.ripT=-1}
+ fs.sq-=dt;if(fs.sq<=0&&fs.sqT<0){fs.sqT=0;fs.sq=3+Math.random()*4}
+ let sqz=0;if(fs.sqT>=0){fs.sqT+=dt/1.4;sqz=Math.sin(Math.min(1,fs.sqT)*Math.PI)*.4*calm;if(fs.sqT>=1)fs.sqT=-1}
+ fs.rl=(fs.rl===undefined?5+Math.random()*4:fs.rl);let rl=0;if(fs.rlT>=0){fs.rlT+=dt/2.2;rl=Math.sin(Math.min(1,fs.rlT)*Math.PI);if(fs.rlT>=1)fs.rlT=-1}else{fs.rl-=dt;if(fs.rl<=0){fs.rlT=0;fs.rl=6+Math.random()*5}}
+ for(let i=0;i<5;i++){const a=-150*fs.fp[i]-9.5*fs.fv[i];fs.fv[i]+=a*dt;fs.fp[i]+=fs.fv[i]*dt;fs.fp[i]=Math.max(-.5,Math.min(.18,fs.fp[i]))}
+ const REST=[[.05,.06,.04],[.05,.07,.04],[.06,.07,.05],[.06,.08,.05]],GRIP=[[-.16,-.3,-.18],[-.18,-.34,-.2],[-.22,-.38,-.22],[-.26,-.42,-.24]],WJ=[1,.95,.7];
+ const pick=Math.sin(Math.min(1,dipV)*Math.PI)*.35,kk=k+sqz+pick+g.pulse*.18;
+ for(let i=0;i<4;i++){const ki=ez(kk*1.35-i*.09),ph=fs.ph[i],drift=Math.sin(T*.55+ph)*.03+Math.sin(T*1.3+ph*2)*.015;
+  for(let j=0;j<3;j++){const tr=Math.sin(T*9.5+ph+j)*.005*calm;
+   B[1+3*i+j].rotation.x=lerp(REST[i][j],GRIP[i][j],Math.min(1,ki))+drift*(j+1)*.6*calm+fs.fp[i]*WJ[j]-reachV*(j===0?.16:.08)+tr+Math.sin(T*8+i*1.7)*.01*reachV}
+  B[1+3*i].rotation.y=sd*((i-1.5)*.04*(1-k)+Math.sin(T*.7+ph)*.01+fs.fp[i]*.05)}
+ const tk2=ez(k*1.2+sqz*.6+g.pulse*.3);B[13].rotation.x=lerp(.06,-.05,tk2)+Math.sin(T*1.1+lag)*.01+fs.fp[4]*.3;B[13].rotation.y=sd*(lerp(.03,-.1,tk2)+Math.sin(T*.8+1+lag)*.015);
+ B[14].rotation.x=lerp(.08,-.1,tk2)+fs.fp[4]*.55-g.pulse*.15;B[15].rotation.x=lerp(.06,-.14,tk2)+Math.sin(T*1.4+1+lag)*.012+fs.fp[4]*.8-g.pulse*.2;
+ H.hd.rotation.x=.95+Math.sin(T*1.05+lag)*.012+Math.sin(T*2.3+lag)*.005-reachV*.1+g.tilt+rl*.03;
+ H.hd.rotation.y=sd*(.32+Math.sin(T*.62+2+lag)*.01);
+ H.hd.rotation.z=sd*(-.12+Math.sin(T*.8+1+lag)*.01+Math.sin(T*1.9+lag)*.004+rl*.09)+g.roll;
+ H.hd.position.set(g.sx,Math.sin(T*1.6+lag)*.002+g.py,-g.push*.1)}
+function poseHand(k,hh){const hn=hh||hand,u=hn.userData;if(!u.glove)return;
+ const T=performance.now()/1000,dt=Math.min(.05,Math.max(0,T-(u.tp||T)));u.tp=T;gloveSun();
+ /* gestos de encaixe: empurrar o aparelho, girar, varrer (ultrassom) e apertar o êmbolo */
+ const mode=tk&&tk.act==='hold'?tk.mode:null,want=mode&&holding&&near()?1:0;u.ins=lerp(u.ins||0,want,Math.min(1,dt*5));
+ const ins=u.ins,p=st.p||0,a=sm01(p/.2),stroke=.5+.5*Math.sin(T*5.5),fin=sm01((p-.88)/.12);
+ if(applyT>0)applyT=Math.max(0,applyT-dt/.95);const q=applyT>0?1-applyT:0,ap=applyT>0?Math.sin(q*Math.PI):0;
+ let push=0,roll=0,sx=0,tilt=0,pulse=0;
+ if(mode==='opu'){push=a*(.5+.4*stroke);roll=Math.sin(T*2.2)*.1;tilt=.04}
+ else if(mode==='tr'){const adv=sm01((p-.12)/.6);push=a*(.35+.65*adv)*(1-.7*fin);roll=Math.sin(T*1.6)*.07+adv*.12;tilt=.03}
+ else if(mode==='ai'){push=a*(.4+.6*sm01((p-.1)/.55))*(1-.7*fin);pulse=sm01((p-.62)/.1)*(1-sm01((p-.78)/.1));roll=Math.sin(T*1.4)*.05;tilt=.03}
+ else if(mode==='us'){push=a*.3;sx=Math.sin(T*2.4)*.03*a;roll=Math.sin(T*2.4)*.14*a;tilt=-.05}
+ push*=ins;roll*=ins;sx*=ins;tilt*=ins;pulse*=ins;
+ push+=ap*.9;roll+=ap*Math.sin(q*Math.PI*2)*.2;pulse+=ap*(q>.4&&q<.75?1:0);tilt+=ap*.05;
+ poseOne(u.R,k,reach,dip,T,dt,0,{push,roll,sx,tilt,pulse,py:0});}
+/* materiais que o jogador pega: o eixo longo aponta para a frente (-z) */
 function item(kind){const g=new THREE.Group();g.userData.item=kind;const stl=M(0xd8dde3,{metalness:1,roughness:.22}),bl=M(0x0077c8,{roughness:.4}),wh=M(0xf4f6f7,{roughness:.35}),bk=M(0x1b1d20,{roughness:.5});
  const rod=(r1,r2,l,m,z,y)=>{const o=mesh(Cy(r1,r2,l,14),m,0,y||0,z,g);o.rotation.x=Math.PI/2;return o};
  if(kind==='sonda'){rod(.011,.011,.62,stl,-.2);mesh(new THREE.BoxGeometry(.05,.05,.17),bl,0,0,.16,g);rod(.004,.004,.08,stl,-.55)}
@@ -119,8 +159,7 @@ function item(kind){const g=new THREE.Group();g.userData.item=kind;const stl=M(0
  else if(kind==='transdutor'){mesh(new THREE.BoxGeometry(.04,.035,.17),bk,0,0,.04,g);const hd=mesh(Sp(.035,16,12),M(0x9aa3ab,{roughness:.4}),0,0,-.06,g);hd.scale.set(1,.7,.8)}
  else if(kind==='palheta'){rod(.0045,.0045,.28,T(0xeaf6ff,.5,{roughness:.05}),-.06);mesh(Sp(.009,12,8),GL,0,0,-.17,g);rod(.006,.006,.03,M(0xf2c230),.09)}
  return g}
-function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null}heldKind=kind;if(!kind)return;held=item(kind);held.position.set(-.004,-.03,-.075);held.rotation.set(0,0,0);
- if(kind==='tubo'){held.position.set(-.004,-.035,-.07);held.scale.setScalar(.6)}held.traverse(o=>{o.castShadow=false;o.frustumCulled=false});lin(held);hand.userData.hd.add(held)}
+function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null}heldKind=kind;if(!kind||!hand.userData.glove)return;held=item(kind);held.position.set(-.04,-.083,.003);held.rotation.set(0,0,0);held.scale.setScalar(kind==='tubo'?.64:1.06);held.traverse(o=>{o.castShadow=false;o.frustumCulled=false});lin(held);hand.userData.hd.add(held)}
 
 /* ---------- vacas ---------- */
 /* textura da vaca suavizada (sem o relevo granulado que gerava "quadradinhos") */
@@ -156,8 +195,8 @@ function fadeOut(g,dur){const ms=[];g.traverse(o=>{if(o.material){o.material.tra
 
 /* ---------- campo ---------- */
 const ENV0=S.environment;
-function envField(){S.environment=ENV0;S.background=new THREE.Color(0xf6e2c8);S.fog=new THREE.FogExp2(0xf3dcc0,.0125);R.toneMappingExposure=1;CIN=null;setCap(0);setFlash(0);
- dl.color.setHex(0xffdcb0);dl.intensity=1.9;dl.position.set(-7,6.5,5);HL.color.setHex(0xfff0d8);HL.groundColor.setHex(0x7a9a50);HL.intensity=.78}
+function envField(){S.environment=skyEnv();S.background=new THREE.Color(0xf3dcc0);S.fog=new THREE.FogExp2(new THREE.Color(0xf3dcc0).convertSRGBToLinear(),.0098);R.toneMappingExposure=1;CIN=null;setCap(0);setFlash(0);
+ dl.color.setHex(0xffe0b4);dl.intensity=2.1;dl.position.set(-16,13,-2);HL.color.setHex(0xcfe0ff);HL.groundColor.setHex(0x6f8f4a);HL.intensity=.62}
 function envLab(){S.environment=null;S.background=new THREE.Color(0xf3eee6);S.fog=null;R.toneMappingExposure=1;CIN=null;setCap(0);setFlash(0);
  dl.color.setHex(0xffeacc);dl.intensity=.95;dl.position.set(-6,5,1);HL.color.setHex(0xfff3e0);HL.groundColor.setHex(0xb89a7a);HL.intensity=.85}
 /* texturas de madeira e azulejo (canvas, sem arquivos extras) */
@@ -427,7 +466,7 @@ function press(){if(!on||mode!=='walk'||busy||!tk)return;const n=near();
  dip=1;
  if(tk.act==='pick'){const o=n.o,it=o.userData.item?o:o.children.find(c=>c.userData.item);if(it&&it.parent)it.parent.remove(it);
   delete OBJ['item:'+tk.item];holdItem(tk.item);if(held&&held.userData.liq)held.userData.liq.scale.y=Math.max(.05,G2.tubeFill);done()}
- else if(tk.act==='use'){if(tk.tgt==='rear')glow(wp(n.o));done()}
+ else if(tk.act==='use'){if(tk.tgt==='rear')glow(wp(n.o));if(hand.userData.glove&&heldKind){if(applyT>0)return;applyT=1;busy=true;setTimeout(()=>{busy=false;done()},900)}else done()}
  else if(tk.act==='choice')chooseCow(n.i);
  else if(tk.act==='days'){calDay=Math.min(tk.max,calDay+1);drawCal();toast('D'+calDay+(calDay<tk.max?' · continue avançando':''),'info');if(calDay>=tk.max)done()}
  else if(tk.act==='temp')openTemp();
@@ -499,10 +538,10 @@ function tick(t){if(!on)return;const dt=Math.min(.05,Math.max(0,t-lastT));lastT=
   if(tk&&tk.act==='hold'&&mon&&(tk.mode==='opu'||tk.mode==='us')&&(holding||st.p>0)&&st.p<1.01)drawUS(mon,tk.mode,st.p,t);
   if(tk&&tk.mode==='opu'&&cart){G2.tubeFill=Math.max(G2.tubeFill,st.p);const tb=OBJ['item:tubo'];if(tb&&tb.o.userData.liq)tb.o.userData.liq.scale.y=Math.max(.05,G2.tubeFill)}
   /* mão: balanço ao andar, gesto ao pegar e alcance durante o procedimento */
-  const r=hand.userData.rest,hh=.44*Math.tan(C.fov*Math.PI/360);const nar=C.aspect<.85;r.set(nar?hh*C.aspect*.5:Math.min(.24,hh*C.aspect*.7),-hh*(nar?.78:.76),-.48);reach=lerp(reach,tk&&tk.act==='hold'&&holding&&near()?1:0,Math.min(1,dt*5));dip=Math.max(0,dip-dt*3.5);const u=hand.userData;u.curl=lerp(u.curl,heldKind?1:0,Math.min(1,dt*7));poseHand(u.curl);
+  const r=hand.userData.rest,hh=.44*Math.tan(C.fov*Math.PI/360);const nar=C.aspect<.85;r.set(nar?hh*C.aspect*.95:Math.min(.2,hh*C.aspect*.62),-hh*(nar?.8:.72),-.48);reach=lerp(reach,tk&&tk.act==='hold'&&holding&&near()?1:0,Math.min(1,dt*5));dip=Math.max(0,dip-dt*3.5);const u=hand.userData;u.curl=lerp(u.curl,heldKind?1:0,Math.min(1,dt*7));poseHand(u.curl);
   let tx=r.x+Math.sin(P.bob*.5)*.012*mv,ty=r.y+Math.abs(Math.cos(P.bob*.5))*.01*mv-Math.sin(dip*Math.PI)*.06,tz=r.z-Math.sin(dip*Math.PI)*.08;
   if(reach>.01&&OBJ.rear){const lp=C.worldToLocal(wp(OBJ.rear.o));lp.clampLength(0,.85);tx=lerp(tx,lp.x*.55+.05,reach);ty=lerp(ty,lp.y*.55-.06,reach);tz=lerp(tz,Math.max(-.85,lp.z*.7),reach)}
-  hand.position.set(tx,ty,tz);hand.scale.setScalar(C.aspect<.85?.6:.66);
+  hand.position.set(tx,ty,tz);hand.scale.setScalar(C.aspect<.85?.5:.66);
   markers.forEach((m,i)=>{const p=wp(m.o.o);m.a.position.set(p.x,p.y+m.o.h+.18+Math.sin(t*3+i)*.08,p.z);m.a.rotation.y=t*1.5;m.r.position.set(p.x,.04,p.z);const k=.85+.15*Math.sin(t*4+i);m.r.scale.set(k,k,k)});
   actUI();edgeArrow();
   if(P.moved&&!q('#ctrl').classList.contains('off')){P.moved=0;clearTimeout(tick.h);tick.h=setTimeout(()=>q('#ctrl').classList.add('off'),4500)}}}

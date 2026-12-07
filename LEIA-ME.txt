@@ -31,7 +31,7 @@ Curral de manejo (cenário do campo)
 - Texturas feitas em canvas com gradientes suaves (sem serrilhado) e cercas com mourões instanciados, para manter o jogo leve.
 
 Outras mudanças
-- Mão: só a direita, com luva branca de cano longo.
+- Mão: só a direita, com a luva do modelo luva.js em branco (branco liso).
 - Ao abrir uma missão em andamento, o jogo pergunta se o jogador quer continuar da tarefa em que parou ou reiniciar.
 - Velocidade de caminhada maior (3,1 m/s; 4,6 m/s correndo com Shift).
 - Celular: botão "Tela cheia" no topo; ao deitar o celular, o primeiro toque na cena já expande a tela. No iPhone (o Safari não permite tela cheia em sites), o botão explica como adicionar à Tela de Início, de onde o jogo abre sem barra.
