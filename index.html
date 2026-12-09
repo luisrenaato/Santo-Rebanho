@@ -122,6 +122,34 @@ body[data-v="home"] main{max-width:none;padding:0}
 .mc small{display:block;color:#4a6377;font-size:14px;line-height:1.4;margin-top:3px;font-weight:400}
 .mnote{margin-top:26px;font-size:13px;color:#5b7183;max-width:62ch;font-weight:400}
 @media (min-width:760px){.mhl img{height:52px}.mbody{margin-top:-84px}.mgrid{grid-template-columns:repeat(3,1fr)}.mc{flex-direction:column;align-items:flex-start;min-height:200px;padding:22px}.mc .mi{margin-bottom:8px}}
+/* vitrine 3D no topo da seleção (o canvas do jogo vem para cá) e botão de jogar em cada missão */
+.mh canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;cursor:default}
+.mh.live .mhimg{display:none}
+.mhchip{position:absolute;z-index:1;right:max(20px,calc(50% - 410px));top:calc(24px + env(safe-area-inset-top,0px));display:none;align-items:center;gap:7px;background:rgba(6,30,48,.5);color:#fff;font:600 12px/1 "Inter",system-ui,sans-serif;letter-spacing:.02em;padding:7px 12px 7px 10px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mhchip::before{content:"";width:7px;height:7px;border-radius:50%;background:#7cc242;box-shadow:0 0 0 3px rgba(124,194,66,.3)}
+.mh.live .mhchip{display:inline-flex}
+.mlogo{display:none}
+.mtx{flex:1;min-width:0}
+.mplay{flex:none;display:inline-flex;align-items:center;gap:7px;background:#1679bd;color:#fff;font:700 14.5px/1 "Inter",system-ui,sans-serif;padding:11px 16px 11px 14px;border-radius:999px;box-shadow:0 3px 0 #0d5c93;white-space:nowrap;transition:background .2s,transform .2s}
+.mplay svg{width:12px;height:12px}
+.mc:hover .mplay{background:#156fae}
+.mc:active .mplay{transform:translateY(2px);box-shadow:0 1px 0 #0d5c93}
+.mc.again .mplay{background:#fff;color:#1679bd;box-shadow:inset 0 0 0 1.6px #1679bd}
+@media (max-width:519px){.mc{display:grid;grid-template-columns:62px 1fr;column-gap:16px;row-gap:12px}.mplay{grid-column:2;justify-self:start}}
+@media (min-width:760px){.mc .mplay{margin-top:12px}.mc .mtx{display:flex;flex-direction:column}}
+@media (min-width:1100px){
+#home:not([hidden]){display:grid;grid-template-columns:minmax(520px,44%) 1fr;min-height:100vh;min-height:100svh}
+.mh{order:2;height:100vh;height:100svh;position:sticky;top:0}
+.mh::after{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.6) 3%,rgba(255,255,255,0) 14%),linear-gradient(0deg,rgba(1,30,38,.28) 0%,rgba(1,30,38,0) 22%)}
+.mhl{display:none}.mhchip{right:32px;top:32px}
+.mlogo{display:block;margin:0 0 34px}.mlogo img{height:46px;width:auto;display:block}
+.mbody{order:1;margin:0;max-width:none;padding:48px clamp(36px,4vw,64px) 40px;display:flex;flex-direction:column;justify-content:center}
+.mtt{font-size:clamp(42px,3.6vw,56px)}
+.mld{font-size:17px;margin-bottom:28px}
+.mgrid{grid-template-columns:1fr;gap:14px;max-width:620px}
+.mc{flex-direction:row;align-items:center;min-height:104px;padding:18px 20px 18px 18px}
+.mc .mi{margin-bottom:0}.mc .mplay{margin-top:0}.mc .mtx{display:block}
+.mnote{max-width:620px}}
 @media (prefers-reduced-motion:reduce){.mc,.igo{transition:none}}
 </style>
 
@@ -139,9 +167,9 @@ body[data-v="home"] main{max-width:none;padding:0}
 <main>
 <header class="top"><div id="logoSlot" class="logo-slot empty" role="img" aria-label="Espaço reservado para o logotipo oficial da Santo Rebanho"><span>Logotipo oficial</span></div><span class="desc">Inteligência em reprodução bovina</span></header>
 <section id="home" hidden>
-<div class="mh"><img class="mhimg" src="img/abertura.jpg" alt=""><div class="mhl" id="homeLogo"></div></div>
+<div class="mh"><img class="mhimg" src="img/abertura.jpg" alt=""><div class="mhl" id="homeLogo"></div><span class="mhchip">Cena do jogo em 3D</span></div>
 <div class="mbody">
-<h1 class="mtt">Escolha sua missão</h1>
+<div class="mlogo" id="homeLogo2"></div><h1 class="mtt">Escolha sua missão</h1>
 <p class="mld">Cada missão percorre um processo da reprodução bovina, etapa por etapa, em 3D.</p>
 <div class="mgrid" id="cards"></div>
 <div id="rs" class="rs" hidden><div class="rs-card" role="dialog" aria-modal="true" aria-labelledby="rsT"><button class="rs-x" id="rsX" aria-label="Fechar">×</button><p class="rs-k">Missão em andamento</p><h2 id="rsT"></h2><p class="rs-d" id="rsD"></p><div class="rs-bar"><i id="rsBar"></i></div><button class="rs-go" id="rsGo">Continuar de onde parei</button><button class="rs-bk" id="rsNew">Reiniciar missão</button></div></div>
@@ -182,7 +210,7 @@ const LOGO_SRC="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAlgAAACCCAYAAACaXL
 {const s=document.getElementById('logoSlot');s.classList.remove('empty');s.removeAttribute('role');s.removeAttribute('aria-label');
 s.innerHTML='<img class="lg l" src="'+LOGO_SRC+'" alt="Santo Rebanho, inteligência em reprodução bovina"><img class="lg d" src="'+LOGO_DARK+'" alt="" aria-hidden="true">';document.querySelector('.desc').hidden=true;
 document.getElementById('introLogo').innerHTML='<img src="'+LOGO_DARK+'" alt="Santo Rebanho, inteligência em reprodução bovina">';
-document.getElementById('homeLogo').innerHTML='<img src="'+LOGO_DARK+'" alt="Santo Rebanho">'}
+document.getElementById('homeLogo').innerHTML='<img src="'+LOGO_DARK+'" alt="Santo Rebanho">';document.getElementById('homeLogo2').innerHTML='<img src="'+LOGO_SRC+'" alt="Santo Rebanho">'}
 const SV={
 piv:{n:'Produção In Vitro de Embriões',i:'🧬',d:'Da doadora ao embrião, no laboratório e no campo.',
 end:'De uma única doadora, ciclos repetidos de PIV podem gerar centenas de bezerros selecionados.',
@@ -319,7 +347,18 @@ const h=Cy(.09,.115,.13,14);h.translate(0,-.64,0);mesh(h,M(0x1b1613,{roughness:.
 legs.push({hip,kn,off,front})}
 let COW=null,CT={};
 function cowGeo(){if(COW)return COW;const bf=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer};
-const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bf(CW.p)),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(bf(CW.n)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(bf(CW.u)),2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(bf(CW.i)),1));return COW=g}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bf(CW.p)),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(bf(CW.n)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(bf(CW.u)),2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(bf(CW.i)),1));nelore(g);return COW=g}
+/* raça Nelore: tira os chifres (duas peças soltas da malha), levanta o cupim sobre a cernelha e solta a barbela sob o pescoço */
+function nelore(g){const p=g.attributes.position,ix=g.index.array,n=p.count,par=new Int32Array(n).map((_,i)=>i),f=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
+for(let i=0;i<ix.length;i+=3){const a=f(ix[i]),b=f(ix[i+1]),c=f(ix[i+2]);par[a]=c;par[b]=c}
+const cnt={};for(let i=0;i<n;i++){const r=f(i);cnt[r]=(cnt[r]||0)+1}
+const horn=i=>{const r=f(i);return cnt[r]<400&&p.getY(i)>1.5&&p.getX(i)>1.1};const keep=[];for(let i=0;i<ix.length;i+=3)if(!horn(ix[i]))keep.push(ix[i],ix[i+1],ix[i+2]);g.setIndex(keep);
+const nr=g.attributes.normal.array.slice(),moved=new Uint8Array(n),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);let dy=0,dz=0;
+ const hu=.19*Math.exp(-((x-.62)**2)/(2*.15**2)-(z*z)/(2*.16**2))*sm(1.25,1.55,y);
+ const dw=.1*Math.exp(-((x-1.0)**2)/(2*.17**2))*Math.exp(-(z*z)/(2*.12**2))*(1-sm(.95,1.2,y))*sm(.6,.85,x);
+ dy=hu-dw;dz=-z*.35*dw/.1*(1-sm(.95,1.2,y))*.3;if(Math.abs(dy)>1e-4){p.setY(i,y+dy);p.setZ(i,z+dz);moved[i]=1}}
+g.computeVertexNormals();const na=g.attributes.normal.array;for(let i=0;i<n;i++)if(!moved[i]){na[3*i]=nr[3*i];na[3*i+1]=nr[3*i+1];na[3*i+2]=nr[3*i+2]}}
 function tex(k,enc){if(!CT[k]){const t=new THREE.TextureLoader().load(CW[k]);if(enc)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;CT[k]=t}return CT[k]}
 let CA=null;
 const ss3=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -640,15 +679,18 @@ const MS=[
 {k:'piv',c:'cy',t:'Produzir um embrião',s:'Produção in vitro de embriões (PIV)',i:SVG('<path d="M11.2 3.5l4.3 1.3-3.3 10.6-4.3-1.3z"/><path d="M9.6 15.2l-.9 2.8"/><path d="M5.5 20.5h9"/><path d="M15.6 8.6a8.6 8.6 0 0 1 4 15.4"/><path d="M6 27.5h20"/><path d="M13 24h9"/>')},
 {k:'iatf',c:'gr',t:'Conduzir uma inseminação',s:'Inseminação artificial em tempo fixo (IATF)',i:SVG('<rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22M11 4v6M21 4v6"/><path d="M11.5 20l3 3 6-6"/>')},
 {k:'te',c:'cy',t:'Preparar uma receptora',s:'Transferência de embriões (TE)',i:SVG('<path d="M16 27S5 20.5 5 12.6A5.6 5.6 0 0 1 16 10a5.6 5.6 0 0 1 11 2.6C27 20.5 16 27 16 27z"/>')}];
-$('#cards').innerHTML=MS.map(m=>`<button class="mc ${m.c}" data-k="${m.k}"><span class="mi">${m.i}<svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle class="rb" cx="36" cy="36" r="34"/><circle class="rf" cx="36" cy="36" r="34"/></svg></span><span><b>${m.t}</b><small>${m.s}</small><em class="mst"></em></span></button>`).join('');
+$('#cards').innerHTML=MS.map(m=>`<button class="mc ${m.c}" data-k="${m.k}"><span class="mi">${m.i}<svg class="ring" viewBox="0 0 72 72" aria-hidden="true"><circle class="rb" cx="36" cy="36" r="34"/><circle class="rf" cx="36" cy="36" r="34"/></svg></span><span class="mtx"><b>${m.t}</b><small>${m.s}</small><em class="mst"></em></span><span class="mplay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg><span class="mpl">Jogar</span></span></button>`).join('');
 $('#cards').onclick=e=>{const b=e.target.closest('.mc');if(!b)return;const k=b.dataset.k,p=window.missionProgress&&missionProgress(k);if(p)askResume(b,k,p,e.clientX,e.clientY);else open(k,e.clientX,e.clientY)};
 /* missão em andamento: continuar de onde parou ou reiniciar do zero */
 function askResume(btn,k,p,x,y){const d=$('#rs');$('#rsT').textContent=p.t;$('#rsD').textContent='Você parou na tarefa '+(p.ti+1)+' de '+p.n+'. Quer continuar daí ou começar de novo?';$('#rsBar').style.width=(p.ti/p.n*100)+'%';$('#rsGo').textContent='Continuar da tarefa '+(p.ti+1);
  const esc=e=>{if(e.key==='Escape')close(true)},close=back=>{d.hidden=true;document.removeEventListener('keydown',esc);if(back)btn.focus()};
  $('#rsGo').onclick=()=>{close();open(k,x,y)};$('#rsNew').onclick=()=>{resetMission(k);close();open(k,x,y)};$('#rsX').onclick=()=>close(true);d.onclick=e=>{if(e.target===d)close(true)};
  document.addEventListener('keydown',esc);d.hidden=false;setTimeout(()=>$('#rsGo').focus(),30)}
-/* troca de tela: abertura (intro) → seleção (home) → missão (sim) */
-function view(v){$('#intro').hidden=v!=='intro';$('#home').hidden=v!=='home';$('#sim').hidden=v!=='sim';document.body.dataset.v=v;window.scrollTo(0,0);if(v==='home'&&window.renderProgress)renderProgress()}
+/* troca de tela: abertura (intro) → seleção (home) → missão (sim). Na seleção, o canvas do 3D vai para o topo
+   e mostra a cena real do jogo; se o 3D não estiver disponível, fica a foto */
+function view(v){$('#intro').hidden=v!=='intro';$('#home').hidden=v!=='home';$('#sim').hidden=v!=='sim';document.body.dataset.v=v;window.scrollTo(0,0);if(v==='home'&&window.renderProgress)renderProgress();
+ const cv=$('#cv'),mh=$('.mh');if(v==='home'){if(window.menuScene&&menuScene.start()){mh.insertBefore(cv,mh.firstChild);mh.classList.add('live')}}
+ else{if(window.menuScene)menuScene.stop();mh.classList.remove('live');const sg=$('#stage');if(cv.parentNode!==sg)sg.insertBefore(cv,sg.firstChild)}}
 $('#go').onclick=()=>view('home');
 $('#back').onclick=()=>{if(window.stopGame)stopGame();if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});view('home')};
 function open(k,x,y){cur=SV[k];si=0;const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:'hide'}).catch(()=>{});view('sim');const s=$('#sim');const r=s.getBoundingClientRect();s.style.setProperty('--ox',(x?x-r.left:r.width/2)+'px');s.style.setProperty('--oy',(y?y-r.top:120)+'px');s.classList.remove('iris');void s.offsetWidth;s.classList.add('iris');window.scrollTo(0,0);startGame(k)}

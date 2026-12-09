@@ -40,6 +40,14 @@ Ajustes de cenário (rodada 2)
 - Pipeta e palheta ficam dentro de caixas térmicas abertas, como na rotina real. Todos os itens pegos aparecem na mão, entre o polegar e o indicador.
 - Guia para colaboradores: PROJETO.md.
 
+Rodada 3: celular, Nelore e tela de missões
+- Campo de visão adaptado à tela: no celular em pé a visão horizontal passou de ~20° para ~57°, e deitado fica em ~90°; no computador, ~77°. Acaba a sensação de zoom (ex.: ao inovular, a vaca aparece inteira).
+- Setas e anéis de alvo com contorno branco.
+- Joystick do celular mais alto, longe da borda, para não girar a câmera sem querer.
+- Vacas da raça Nelore: sem chifres, com cupim e barbela, pelagem branca com focinho escuro (a textura original é repintada ao carregar).
+- Tela "Escolha sua missão": a foto foi substituída pela cena real do jogo em 3D (curral com o lote Nelore e câmera passeando); a foto continua na abertura e serve de reserva sem WebGL. No computador, a tela ficou em duas colunas (missões à esquerda, cena à direita).
+- Cada missão tem botão "Jogar", "Continuar" (em andamento) ou "Jogar novamente" (concluída).
+
 Outras mudanças
 - Mão: só a direita, com a luva do modelo luva.js em branco (branco liso).
 - Ao abrir uma missão em andamento, o jogo pergunta se o jogador quer continuar da tarefa em que parou ou reiniciar.

@@ -118,12 +118,27 @@ As unidades estão em metros; o eixo y aponta para cima.
 | `thermoBox(par, x, y, z, ry, kind)` | Caixa térmica aberta, com o item `kind` dentro |
 | `nicePlant(par, x, y, z, escala, corDoVaso)` | Planta de vaso com folhas desenhadas |
 | `acUnit`, `domeCam`, `bulletCam` | Ar-condicionado split e câmeras de segurança |
-| `makeCow(x, z, ry, magra, brinco)` | Vaca com brinco (cor e número próprios para cada animal) |
+| `makeCow(x, z, ry, magra, brinco)` | Vaca Nelore com brinco (cor e número próprios para cada animal) |
 | `canvasTex(w, h, desenho)` | Textura desenhada em canvas. É o padrão do projeto: sem imagens externas e sem pixelado |
+
+### Vacas Nelore
+
+O modelo da vaca é o do cliente (embutido no `index.html`, em `CW`), adaptado ao carregar:
+- `nelore(g)` no `index.html` remove os chifres (duas peças soltas da malha), levanta o cupim sobre a cernelha e solta a barbela sob o pescoço.
+- `cowTex()` no `jogo.js` repinta a textura malhada original em branco-gelo, mantendo o relevo do pelo, com focinho e úbere cinza-escuros.
+
+Todas as vacas usam a mesma geometria e a mesma animação.
+
+### Tela de missões (vitrine 3D)
+
+Na tela "Escolha sua missão", o canvas do jogo é movido para o topo (no computador, para a coluna da direita) e mostra a cena real: o curral com o lote Nelore e a câmera passeando devagar (`menuScene` e `menuTick` no `jogo.js`; a troca do canvas fica em `view()` no `index.html`). A posição da câmera está em `MCAM`. Sem WebGL, a foto `img/abertura.jpg` continua no lugar. Cada cartão mostra "Jogar", "Continuar" ou "Jogar novamente" conforme o progresso salvo.
 
 ---
 
 ## 5. Celular
+
+- **Campo de visão:** `walkFov()` garante pelo menos 70° na horizontal quando a tela é estreita (celular em pé), com ângulo vertical base de 52° no celular e 48° no computador. O modo microscópio volta aos 42° originais (`FOV0`).
+- **Joystick:** fica 64 px acima da borda inferior, para o polegar não cair na área de girar a câmera.
 
 - **Tela cheia:** botão no topo. Com o celular deitado, o primeiro toque na cena já expande. No iPhone, o Safari não permite tela cheia em sites; o botão explica como adicionar à Tela de Início.
 - **Balões compactos:** em telas até 760 px de largura ou 500 px de altura (bloco `@media` no `jogo.css`).

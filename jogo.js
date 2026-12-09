@@ -169,7 +169,19 @@ function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null
 /* ---------- vacas ---------- */
 /* textura da vaca suavizada (sem o relevo granulado que gerava "quadradinhos") */
 let COWT=null;function cowTex(){if(COWT)return COWT;const c=document.createElement('canvas');c.width=c.height=1024;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;COWT=t;
- const im=new Image();im.onload=()=>{c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.filter='blur('+Math.max(1.5,im.width/700)+'px)';x.drawImage(im,0,0);x.filter='none';x.globalAlpha=.35;x.drawImage(im,0,0);t.needsUpdate=true};im.src=CW.d;return t}
+ /* pelagem Nelore: a textura original (malhada) vira branco-gelo, mantendo o relevo do pelo e as dobras
+    (o brilho de cada pixel é comparado ao tom típico da sua mancha, para as manchas sumirem sem deixar contorno);
+    focinho, úbere e pele rosada ficam cinza-escuros, e cabeça e pescoço ganham um cinza leve */
+ const im=new Image();im.onload=()=>{const W=1024;c.width=c.height=W;const x=c.getContext('2d');x.filter='blur(1.5px)';x.drawImage(im,0,0,W,W);x.filter='none';
+  const d=x.getImageData(0,0,W,W),a=d.data;
+  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2];if(r+g+b<24)continue;
+   const L=.3*r+.59*g+.11*b,s=(r-b)/(r+1),br=Math.min(1,Math.max(0,(s-.18)/.3)),ref=205-100*br,det=Math.max(.84,Math.min(1.1,1+(L/ref-1)*.4));
+   const px=(i>>2)%W,py=(i>>2)/W|0,u=px/W,v=py/W;
+   let cr=242,cg=240,cb=234;
+   const head=(u<.36&&(v<.34||(v>.42&&v<.74)))?Math.max(0,1-(u-.05)/.32):0;cr-=34*head;cg-=33*head;cb-=30*head;
+   if(r>135&&r-g>38&&b>g-12&&r-b<95){cr=74;cg=70;cb=70}
+   a[i]=Math.min(255,cr*det);a[i+1]=Math.min(255,cg*det);a[i+2]=Math.min(255,cb*det)}
+  x.putImageData(d,0,0);t.needsUpdate=true};im.src=CW.d;return t}
 /* olho simples e brilhante, sem cílios */
 const EYEM=M(0x1c130d,{roughness:.35,clearcoat:.6,clearcoatRoughness:.2,envMapIntensity:.15});EYEM.color.convertSRGBToLinear();const EYEH=new THREE.MeshBasicMaterial({color:0xffffff});
 function cowEye(s){const root=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.036,24,18),EYEM);b.scale.set(.8,1,1);root.add(b);
@@ -522,10 +534,18 @@ function drawIncS(v){if(!incS)return;const x=incS.x,ok=Math.abs(v-38.5)<=.4;x.fi
 
 /* ---------- alvos e setas ---------- */
 function targets(){if(!tk)return[];if(tk.act==='choice')return cows.map((c,i)=>OBJ['sign:'+i]).filter(Boolean);const k=tk.act==='pick'?'item:'+tk.item:tk.tgt;return OBJ[k]?[OBJ[k]]:[]}
+/* campo de visão adaptado à tela: ângulo vertical base (maior no celular) e, em telas estreitas, abre até manter
+   pelo menos 70° na horizontal (antes, com o celular em pé, a visão era de ~20° e tudo parecia com zoom) */
+const FOV0=42;function walkFov(){const base=TOUCH?52:48,need=2*Math.atan(Math.tan(35*Math.PI/180)/C.aspect)*180/Math.PI;return Math.min(100,Math.max(base,need))}
+function camFov(v){if(Math.abs(C.fov-v)>.01){C.fov=v;C.updateProjectionMatrix()}}
 const AMC=new THREE.Color(0x0a86c9).convertSRGBToLinear(),AM=()=>new THREE.MeshBasicMaterial({color:AMC,toneMapped:false});
+/* seta azul com contorno branco (casca invertida, um pouco maior, atrás da seta) para destacar em qualquer fundo */
+const OUTM=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide,toneMapped:false});
 function setMarkers(){markers.forEach(m=>{G.remove(m.a);G.remove(m.r)});markers=[];if(mode!=='walk')return;targets().forEach(o=>{const a=new THREE.Group();G.add(a);
  const c=mesh(new THREE.ConeGeometry(.13,.28,24),AM(),0,0,0,a);c.rotation.x=Math.PI;c.castShadow=false;const s=mesh(new THREE.CylinderGeometry(.045,.045,.18,12),AM(),0,.22,0,a);s.castShadow=false;
- const r=mesh(new THREE.TorusGeometry(.55,.035,8,48),new THREE.MeshBasicMaterial({color:AMC,toneMapped:false,transparent:true,opacity:.9}),0,0,0);r.rotation.x=Math.PI/2;r.castShadow=false;markers.push({a,r,o})})}
+ const co=mesh(new THREE.ConeGeometry(.165,.34,24),OUTM,0,-.012,0,a);co.rotation.x=Math.PI;co.castShadow=false;const so=mesh(new THREE.CylinderGeometry(.075,.075,.23,12),OUTM,0,.225,0,a);so.castShadow=false;
+ const r=mesh(new THREE.TorusGeometry(.55,.035,8,48),new THREE.MeshBasicMaterial({color:AMC,toneMapped:false,transparent:true,opacity:.9}),0,0,0);r.rotation.x=Math.PI/2;r.castShadow=false;
+ const ro=mesh(new THREE.TorusGeometry(.55,.06,8,48),OUTM,0,0,0,r);ro.castShadow=false;markers.push({a,r,o})})}
 function near(){let best=null,bd=1e9;targets().forEach(o=>{const p=wp(o.o),d=Math.hypot(p.x-P.x,p.z-P.z);if(d<=o.r&&d<bd){bd=d;best=o}});return NOGL&&!best?targets()[0]||{}:best}
 
 /* ---------- interface ---------- */
@@ -545,7 +565,8 @@ function loadP(){try{return JSON.parse(localStorage.getItem(PK))||{}}catch(e){re
 function saveP(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}}
 function saveTask(){if(!MK)return;const a=loadP(),p=a[MK]||{};p.ti=ti;p.st={gone:[...G2.gone],cow:G2.cow,tubeFill:G2.tubeFill,embReady:G2.embReady,temp:G2.temp,held:heldKind};a[MK]=p;saveP(a)}
 window.renderProgress=function(){const a=loadP();document.querySelectorAll('#cards .mc').forEach(b=>{const k=b.dataset.k,m=MIS[k];if(!m)return;const p=a[k]||{},n=m.tasks.length,run=(p.ti||0)>0,fr=run?p.ti/n:(p.done?1:0);
- const rf=b.querySelector('.rf');if(rf)rf.style.strokeDashoffset=213.6*(1-fr);const s=b.querySelector('.mst');if(s)s.textContent=run?`Em andamento · tarefa ${p.ti+1}/${n}`:(p.done?'Concluída ✓':'')})};
+ const rf=b.querySelector('.rf');if(rf)rf.style.strokeDashoffset=213.6*(1-fr);const s=b.querySelector('.mst');if(s)s.textContent=run?`Em andamento · tarefa ${p.ti+1}/${n}`:(p.done?'Concluída ✓':'');
+ const pl=b.querySelector('.mpl');if(pl)pl.textContent=run?'Continuar':(p.done?'Jogar novamente':'Jogar');b.classList.toggle('again',!run&&!!p.done)})};
 /* missão em andamento: a tela de seleção pergunta se o jogador quer continuar ou reiniciar */
 window.missionProgress=function(k){const m=MIS[k],p=loadP()[k];return m&&p&&p.ti>0&&p.ti<m.tasks.length&&p.st?{ti:p.ti,n:m.tasks.length,t:m.t}:null};
 window.resetMission=function(k){const a=loadP();a[k]={done:!!(a[k]&&a[k].done),ti:0};saveP(a)};
@@ -592,7 +613,7 @@ function chooseCow(i){if(tk.r!==undefined&&i!==tk.r){toast(tk.no,'warn');return}
 function glow(p){const g=mesh(Sp(.07,16,12),GL,p.x,p.y,p.z);tween(1.2,k=>{g.scale.setScalar(1+k*2.5);g.material.opacity=1-k;g.material.transparent=true},()=>G.remove(g))}
 function openTemp(){const tp=q('#tp'),r=q('#tpR'),o=q('#tpV');tp.hidden=false;r.value=37;const up=()=>{const v=+r.value;o.textContent=v.toFixed(1).replace('.',',')+' °C';drawIncS(v)};up();r.oninput=up;r.focus();
  q('#tpOk').onclick=()=>{const v=+r.value;if(Math.abs(v-38.5)<=.4){G2.temp=v;tp.hidden=true;done()}else toast(v>38.5?'Quente demais: os oócitos não amadurecem direito. Reduza.':'Frio demais: a maturação fica lenta. Aumente.','warn')}}
-function enterMicro(){mode='micro';busy=true;microEnd=1;markers.forEach(m=>{G.remove(m.a);G.remove(m.r)});markers=[];const s=q('#say');s.className='say out';
+function enterMicro(){camFov(FOV0);mode='micro';busy=true;microEnd=1;markers.forEach(m=>{G.remove(m.a);G.remove(m.r)});markers=[];const s=q('#say');s.className='say out';
  q('#act').hidden=true;q('#edge').hidden=true;
  fade(()=>{q('#stage').classList.add('micro');hand.visible=false;S.environment=ENV0;build(tk.scene);world='micro';st.p=0;microT0=performance.now();microEnd=0;skipNow=0;q('#skip').hidden=!tk.skip})}
 function leaveMicro(){if(tk.scene==='emb')G2.embReady=1;fade(()=>{q('#stage').classList.remove('micro');q('#skip').hidden=true;hand.visible=true;setCap(0);setFlash(0);mode='walk';buildLab();P.x=0;P.z=2.2;P.yaw=0;P.pitch=-.15;busy=false;
@@ -637,7 +658,18 @@ function edgeArrow(){const e=q('#edge'),ts=targets();if(mode!=='walk'||!ts.lengt
  if(!behind&&x>20&&x<w-20&&y>20&&y<h-20){e.hidden=true;return}if(behind){x=w-x;y=h-y}
  const cx=w/2,cy=h/2;let dx=x-cx,dy=y-cy;if(behind&&Math.abs(dy)<1)dy=1;const m=36,sx=(w/2-m)/Math.abs(dx||1e-6),sy=(h/2-m-50)/Math.abs(dy||1e-6),s=Math.min(sx,sy);
  e.hidden=false;e.style.transform=`translate(${cx+dx*s}px,${cy+dy*s+25}px)`;e.firstElementChild.style.transform=`rotate(${Math.atan2(dy,dx)}rad)`}
-function tick(t){if(!on)return;const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
+/* vitrine da tela de missões: a própria cena do jogo (curral, tronco e lote Nelore) com a câmera passeando devagar,
+   para o jogador ver o visual real antes de escolher; a mão e as setas não aparecem */
+let menuOn=false;
+const MCAM={p:new THREE.Vector3(4.9,1.8,-1.3),t:new THREE.Vector3(1.9,1.1,-5.7)};
+window.menuScene={start(){if(NOGL||on)return false;try{mis=MIS.piv;G2.gone=new Set();G2.cow=null;G2.tubeFill=0;G2.embReady=0;G2.temp=0;heldKind=null;
+  mode='off';markers=[];buildField();OBJ={};world='menu';if(hand)hand.visible=false;menuOn=true;return true}catch(e){menuOn=false;return false}},
+ stop(){menuOn=false;if(world==='menu')world=null}};
+function menuTick(t){if(world==='campo'||world==='menu'){if(cows.length)cowAnim(cowGeo(),t,false)}
+ const a=Math.sin(t*.1)*.2,d=Math.sin(t*.07)*.6,ox=MCAM.p.x-MCAM.t.x,oz=MCAM.p.z-MCAM.t.z,c=Math.cos(a),s=Math.sin(a);
+ camFov(Math.min(70,Math.max(40,2*Math.atan(Math.tan(32*Math.PI/180)/C.aspect)*180/Math.PI)));
+ C.position.set(MCAM.t.x+(ox*c-oz*s)*(1+d*.05),MCAM.p.y+Math.sin(t*.13)*.12,MCAM.t.z+(ox*s+oz*c)*(1+d*.05));C.lookAt(MCAM.t);C.updateMatrixWorld()}
+function tick(t){if(!on){if(menuOn)menuTick(t);return}const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;
  tw=tw.filter(o=>{o.t+=dt;const k=Math.min(1,o.t/o.dur);o.fn(k);if(k>=1){o.end&&o.end();return false}return true});
  if(mode==='micro'){if(!microEnd){st.p=skipNow?1:Math.min(1,(performance.now()-microT0)/tk.dur);if(st.p>=1){microEnd=1;q('#skip').hidden=true;const mt=tk;setTimeout(()=>{if(mode==='micro'&&tk===mt)leaveMicro()},1300)}}return}
  if(world==='campo'||world==='lab'){if(world==='campo'&&cows.length)cowAnim(cowGeo(),t,false)}
@@ -645,7 +677,7 @@ function tick(t){if(!on)return;const dt=Math.min(.05,Math.max(0,t-lastT));lastT=
   let f=(keys.f?1:0)-(keys.b?1:0)-joy.y,s=(keys.r?1:0)-(keys.l?1:0)+joy.x;const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}
   if(mode==='fim'){f=s=0}const sp=(keys.run?4.6:3.1)*dt,sy=Math.sin(P.yaw),cy=Math.cos(P.yaw);
   P.x+=(-sy*f+cy*s)*sp;P.z+=(-cy*f-sy*s)*sp;const mv=Math.hypot(f,s);P.bob+=mv*dt*9;collide();
-  C.position.set(P.x,1.62+Math.sin(P.bob)*.025*Math.min(1,mv),P.z);C.rotation.set(P.pitch,P.yaw,0,'YXZ');C.updateMatrixWorld();
+  camFov(walkFov());C.position.set(P.x,1.62+Math.sin(P.bob)*.025*Math.min(1,mv),P.z);C.rotation.set(P.pitch,P.yaw,0,'YXZ');C.updateMatrixWorld();
   if(tk&&tk.act==='hold'&&mode==='walk'&&!busy){const n=near();if(holding&&n){st.p=Math.min(1,st.p+dt/2.6);if(st.p>=1)done()}}
   if(tk&&tk.act==='go'&&mode==='walk'&&!busy&&near())done();
   if(tk&&tk.act==='hold'&&mon&&(tk.mode==='opu'||tk.mode==='us')&&(holding||st.p>0)&&st.p<1.01)drawUS(mon,tk.mode,st.p,t);
@@ -662,14 +694,14 @@ function tick(t){if(!on)return;const dt=Math.min(.05,Math.max(0,t-lastT));lastT=
 /* ---------- iniciar e sair ---------- */
 window.GAME={tick};
 try{renderProgress()}catch(e){}
-window.startGame=function(k){mis=MIS[k];if(!mis)return;if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();on=true;mode='walk';t0=performance.now();lastT=0;tw=[];G2.gone=new Set();G2.cow=null;G2.tubeFill=0;G2.embReady=0;G2.temp=0;world=null;
+window.startGame=function(k){mis=MIS[k];if(!mis)return;menuOn=false;camFov(FOV0);if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();on=true;mode='walk';t0=performance.now();lastT=0;tw=[];G2.gone=new Set();G2.cow=null;G2.tubeFill=0;G2.embReady=0;G2.temp=0;world=null;
  MK=k;if(!hand)hand=makeHand();hand.visible=true;holdItem(null);reach=0;st.p=0;
  const sv=loadP()[k];let start=0;if(sv&&sv.ti>0&&sv.st&&sv.ti<mis.tasks.length){start=sv.ti;const s=sv.st;G2.gone=new Set(s.gone||[]);G2.cow=s.cow||null;G2.tubeFill=s.tubeFill||0;G2.embReady=s.embReady||0;G2.temp=s.temp||0;holdItem(s.held||null)}
  spawn(mis.tasks[start].w);
  ['#act','#edge'].forEach(s=>q(s).hidden=true);q('#joy').hidden=!TOUCH||NOGL;q('#fim').hidden=true;q('#tp').hidden=true;q('#skip').hidden=true;q('#stage').classList.remove('micro');
  const c=q('#ctrl');c.textContent=NOGL?'Modo simplificado: toque em Concluir para avançar':TOUCH?'Use o controle para andar · arraste a tela para olhar':'WASD ou setas para andar · arraste para olhar · E para interagir';c.classList.remove('off');
  q('#nogl').hidden=!NOGL;autoFs=false;fsUI();setTimeout(fsUI,600);goTask(start);if(start)setTimeout(()=>toast('Continuando de onde você parou','info'),1000)};
-window.stopGame=function(){on=false;mode='off';holding=0;q('#fs').hidden=true;q('#fsTip').hidden=true;Object.keys(keys).forEach(k=>keys[k]=0);markers=[];q('#fim').hidden=true;q('#tp').hidden=true;q('#skip').hidden=true;q('#stage').classList.remove('micro');q('#say').className='say hide'};
+window.stopGame=function(){camFov(FOV0);on=false;mode='off';holding=0;q('#fs').hidden=true;q('#fsTip').hidden=true;Object.keys(keys).forEach(k=>keys[k]=0);markers=[];q('#fim').hidden=true;q('#tp').hidden=true;q('#skip').hidden=true;q('#stage').classList.remove('micro');q('#say').className='say hide'};
 q('#fimBack').onclick=()=>q('#back').click();
 q('#fimGo').href=SITE;
 })();
