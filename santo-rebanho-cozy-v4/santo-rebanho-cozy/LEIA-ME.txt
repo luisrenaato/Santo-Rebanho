@@ -1,0 +1,70 @@
+Santo Rebanho - Simulador 3D (versão Fase B)
+
+Como executar
+- Abra o index.html no navegador, com internet (three.js vem do CDN cdnjs; há reserva no jsDelivr).
+- Sem internet ou sem WebGL, a interface abre e as etapas continuam navegáveis, com aviso no lugar do 3D.
+
+O que mudou na Fase B
+- Backup da versão anterior em backup/index.v1-antes-da-fase-B.html.
+- Tela de carregamento e tratamento de falha do CDN e do WebGL.
+- O ambiente da fazenda (grama, casa, árvores) é montado uma vez e reaproveitado; recursos 3D são liberados ao trocar de etapa.
+- Cabeçalho com ESPAÇO RESERVADO para o logotipo oficial (variável LOGO_SRC no início do script). O logotipo não foi recriado.
+- Paleta PROVISÓRIA em azul/ciano/verde-limão, aproximando os Pantone 3005 C, 298 C e 367 C. Confirmar os HEX oficiais com a Santo Rebanho.
+- Tipografia: Miriam Libre (títulos) e Inter (texto). Inter é substituta da Akkurat Pro, que é comercial e não foi incluída.
+- Transição em círculo ao abrir um processo; ícones lineares no lugar dos emojis; rótulo "Simulação simplificada" nas cenas.
+- Correções de texto: "Inovule o embrião"; removidos o link /contato/ e valores de equipamento sem fonte (MHz, CO2, UR).
+
+Abertura, missões e jogo em primeira pessoa
+- Abertura (só ao entrar ou recarregar a página): foto img/abertura.jpg, frase e botão "Vamos começar".
+- Seleção de missões em fundo branco: Produzir um embrião (PIV), Conduzir uma inseminação (IATF), Preparar uma receptora (TE).
+- Cada missão é jogada em primeira pessoa, com mão de luva. Arquivos: jogo.js (lógica) e jogo.css (interface).
+- Controles no computador: WASD ou setas para andar, Shift para correr, arrastar o mouse para olhar, E ou Espaço para interagir (segurar quando a instrução pedir).
+- Controles no celular: joystick à esquerda, arrastar a tela para olhar, botão de ação à direita.
+- Uma seta azul sobre o alvo (e na borda da tela, quando ele está fora de vista) indica o próximo passo. As instruções entram e saem da tela em balões.
+- Ao concluir, uma tela final traz o link para santorebanho.com e o botão para voltar às missões.
+
+Curral de manejo (cenário do campo)
+- O campo virou um curral de manejo, como os de fazendas e centrais de IATF/TE: área de trabalho coberta com piso de concreto e telhado metálico, placa da marca, luminárias de LED.
+- Tronco de contenção metálico: pescoceira vermelha na frente (a cabeça da vaca fica para fora), porteira traseira tipo guilhotina erguida para o inseminador, laterais com portinholas, piso e tapete emborrachados, cilindros e alavancas amarelos.
+- Curral de espera com frente em tubos galvanizados: o lote fica ali e o animal escolhido é conduzido ao tronco. Cercas de réguas de madeira em mourões de eucalipto, porteira de entrada, botijão de sêmen ao lado da mesa, carrinho do ultrassom ao lado do tronco e laboratório anexo.
+- Cada vaca tem brinco de identificação próprio (bandeira numerada numa orelha e botão eletrônico na outra), em cores diferentes.
+- Texturas feitas em canvas com gradientes suaves (sem serrilhado) e cercas com mourões instanciados, para manter o jogo leve.
+
+Ajustes de cenário (rodada 2)
+- Curral de espera dividido em três baias com divisórias de tubo, uma por animal.
+- Placas dos perfis em chapa de aço escovado presas à cerca de tubos, abaixo da cabeça dos animais (antes flutuavam na frente do rosto). A placa "Receptora" fica presa na lateral do tronco.
+- Placa da Santo Rebanho no centro da faixa azul, branca e sem sombreamento; removido o pilar que a atravessava.
+- Corrigida a mancha de terra que "andava" com o jogador no concreto: a terra contorna a laje, sem sobreposição, e o pasto fica 3 cm abaixo.
+- Laboratório: janela de vidro de verdade com paisagem e sem planta no peitoril; plantas novas; paredes azul-acinzentadas com lambri azul-petróleo (contraste com a luva branca); porta de madeira com batente grafite, visor, barra e placa de saída; ar-condicionado split e câmera dome.
+- Prédio do laboratório: condensadora na fachada e câmera de segurança; outra câmera no pilar da cobertura.
+- Pipeta e palheta ficam dentro de caixas térmicas abertas, como na rotina real. Todos os itens pegos aparecem na mão, entre o polegar e o indicador.
+- Guia para colaboradores: PROJETO.md.
+
+Rodada 3: celular, Nelore e tela de missões
+- Campo de visão adaptado à tela: no celular em pé a visão horizontal passou de ~20° para ~57°, e deitado fica em ~90°; no computador, ~77°. Acaba a sensação de zoom (ex.: ao inovular, a vaca aparece inteira).
+- Setas e anéis de alvo com contorno branco.
+- Joystick do celular mais alto, longe da borda, para não girar a câmera sem querer.
+- Vacas da raça Nelore: sem chifres, com cupim e barbela, pelagem branca com focinho escuro (a textura original é repintada ao carregar).
+- Tela "Escolha sua missão": a foto foi substituída pela cena real do jogo em 3D (curral com o lote Nelore e câmera passeando); a foto continua na abertura e serve de reserva sem WebGL. No computador, a tela ficou em duas colunas (missões à esquerda, cena à direita).
+- Cada missão tem botão "Jogar", "Continuar" (em andamento) ou "Jogar novamente" (concluída).
+
+Rodada 4: Nelore mais real e jogo mais aconchegante
+- Vacas Nelore com cores por região, como nas fotos de referência: corpo branco-gelo, pescoço levemente acinzentado, focinho e cascos pretos, contorno escuro dos olhos, orelhas caídas e maiores (cinza por fora, rosadas por dentro) e vassoura da cauda preta. Cupim menor, de vaca (não de touro).
+- Árvores com copas fofas e arredondadas no lugar das folhas pontudas; folhas das plantas do laboratório com ponta arredondada.
+- Celular: luva de cano longo (como a de palpação), que sai pela borda da tela e não mostra mais o corte do punho; mão um pouco mais baixa e 6% maior. No computador nada mudou.
+
+Outras mudanças
+- Mão: só a direita, com a luva do modelo luva.js em branco (branco liso).
+- Ao abrir uma missão em andamento, o jogo pergunta se o jogador quer continuar da tarefa em que parou ou reiniciar.
+- Velocidade de caminhada maior (3,1 m/s; 4,6 m/s correndo com Shift).
+- Celular: botão "Tela cheia" no topo; ao deitar o celular, o primeiro toque na cena já expande a tela. No iPhone (o Safari não permite tela cheia em sites), o botão explica como adicionar à Tela de Início, de onde o jogo abre sem barra.
+- Celular: instruções das tarefas compactas (no máximo duas linhas de explicação) e, com o celular deitado, numa faixa no topo entre os botões.
+
+Pendências (ver diagnóstico)
+- Validar com a equipe técnica os tempos, temperaturas, a progressão de células por dia e os protocolos.
+- Logotipo oficial, HEX da marca, licenças das fontes, do modelo da casa e da vaca.
+
+Créditos
+- Casa de madeira: "Wooden Barn House with Open Shed" (MeshCraft3DArt), conforme a licença do autor.
+- Texturas: AmbientCG (CC0) - Wood059, Metal021, Concrete030, Weathered Brown Planks.
+- Vaca: modelo fornecido pelo cliente (cow.max), texturas originais do pacote.

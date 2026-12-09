@@ -1,0 +1,27 @@
+SANTO REBANHO - VERSÃO COZY (teste local)
+
+1. Descompacte esta pasta.
+2. Dê dois cliques em index.html (abre no navegador). Precisa de internet, porque o three.js vem por CDN.
+   Se preferir rodar com servidor: abra um terminal nesta pasta e rode
+       python3 -m http.server 8000
+   e acesse http://localhost:8000
+3. Se o navegador mostrar a versão antiga, recarregue com Ctrl+Shift+R (Cmd+Shift+R no Mac).
+
+O que mudou:
+- Árvores novas: tronco curvo com raízes, copa em tufos com folhas recortadas nas bordas.
+- Paleta e luz mais suaves (luz quente de fim de tarde, sombras mais claras, névoa creme).
+- Morros verdes ao longe com um bosque, e arbustos no mesmo estilo em volta do curral.
+- Easter eggs com a logo da equipe (hexágono com h):
+    1) plaquinha de madeira pregada no tronco da árvore à direita do celeiro, virada para o curral;
+    2) adesivo no botijão de nitrogênio ao lado da mesa do curral;
+    3) quadrinho na parede da porta do laboratório.
+Nada foi enviado para a main.
+
+Versão 2 (vaca Nelore refeita):
+- Orelhas novas em forma de folha, levemente caídas, com espessura, cinza por fora e clara por dentro.
+- Cabeça mais longa e estreita, testa lisa (sem o buraco dos chifres), focinho cinza-escuro.
+- Cupim bem marcado e barbela solta sob o pescoço.
+- Pelagem branco-gelo, mais cinza no pescoço, no cupim e na cabeça; contorno escuro em volta dos olhos.
+- Olhos menores, com pálpebra pesada (olhar calmo).
+
+Versão 3: olho preto liso (sem a "bola" em cima) e brinco amarelo só na orelha direita, pendurados na borda de baixo.
