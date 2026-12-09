@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Santo Rebanho"><meta name="theme-color" content="#0b2b45">
 <title>Santo Rebanho — Simulador 3D</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="jogo.css"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Miriam+Libre:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="jogo.css?v=20261209b"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Miriam+Libre:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* PALETA PROVISÓRIA: aproximações sRGB dos Pantone 3005 C (azul), 298 C (ciano) e 367 C (verde-limão) citados na identidade.
    Confirmar os HEX oficiais com a Santo Rebanho antes da versão final. */
@@ -719,7 +719,7 @@ $('#back').onclick=()=>{if(window.stopGame)stopGame();if(document.fullscreenElem
 function open(k,x,y){cur=SV[k];si=0;const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:'hide'}).catch(()=>{});view('sim');const s=$('#sim');const r=s.getBoundingClientRect();s.style.setProperty('--ox',(x?x-r.left:r.width/2)+'px');s.style.setProperty('--oy',(y?y-r.top:120)+'px');s.classList.remove('iris');void s.offsetWidth;s.classList.add('iris');window.scrollTo(0,0);startGame(k)}
 requestAnimationFrame(loop);
 </script>
-<script src="luva.js"></script>
-<script src="jogo.js"></script>
+<script src="luva.js?v=20261209b"></script>
+<script src="jogo.js?v=20261209b"></script>
 </body>
 </html>

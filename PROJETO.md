@@ -13,6 +13,8 @@ Este guia é para quem vai mexer no código. Ele explica como o jogo está organ
 2. Para testar no celular, use o link do GitHub Pages. Ele é atualizado alguns minutos depois de cada push na `main`.
 3. O progresso de cada missão fica salvo no `localStorage`, na chave `santo-rebanho-progresso`. Para recomeçar do zero, apague essa chave ou use "Reiniciar" no diálogo que aparece ao abrir uma missão em andamento.
 
+> **Versão dos arquivos:** o `index.html` carrega `jogo.js`, `jogo.css` e `luva.js` com `?v=AAAAMMDD` no final do endereço. Ao publicar mudanças nesses arquivos, troque esse número (nos três lugares). Assim o navegador baixa a versão nova em vez de usar a antiga guardada.
+
 > Antes de dar push, faça `git pull`. Mais de uma pessoa trabalha nos mesmos arquivos, sobretudo no `jogo.js`.
 
 ---
