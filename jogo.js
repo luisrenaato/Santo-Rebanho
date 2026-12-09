@@ -104,10 +104,19 @@ function buildGlove(side){const d=gloveData(),L=d.L,n=d.n,m=d.m;
  const sm=new THREE.SkinnedMesh(g,gloveMat());sm.add(bones[0]);G.add(sm);
  hd.rotation.set(.95,.32*side,-.12*side);
  return{grp,hd,bones,side,sm,st:{fp:[0,0,0,0,0],fv:[0,0,0,0,0],next:.6+Math.random(),rip:3+Math.random()*4,ripT:-1,sq:2+Math.random()*3,sqT:-1,t:0,ph:[0,1.7,3.1,4.4,5.6].map(v=>v+(side<0?.9:0))}}}
+/* celular: a luva ganha cano longo (como a luva de palpação usada na inseminação), que sai pela borda da tela;
+   assim, quando a mão se move, nunca aparece o corte do punho, e parece um braço de verdade */
+function addSleeve(R){const d=gloveData(),L=d.L,n=d.n,b0=new V3(...L.bones[0]),f=new V3();for(let i=1;i<L.bones.length;i++)f.add(new V3(...L.bones[i]).sub(b0));f.normalize();
+ const pos=R.sm.geometry.attributes.position,v=new V3();let tmin=0,rad=0;
+ for(let i=0;i<n;i++){v.fromBufferAttribute(pos,i).sub(b0);const t=v.dot(f);if(t<tmin)tmin=t}
+ for(let i=0;i<n;i++){v.fromBufferAttribute(pos,i).sub(b0);const t=v.dot(f);if(t<tmin+.025){rad=Math.max(rad,v.clone().addScaledVector(f,-t).length())}}
+ const len=.75,g=new THREE.CylinderGeometry(rad*.97,rad*1.18,len,28,6,true);g.translate(0,-len/2,0);
+ const m=new THREE.MeshPhysicalMaterial({color:new THREE.Color(0xeceff1).convertSRGBToLinear(),roughness:.62,metalness:0,envMapIntensity:.7,side:THREE.DoubleSide});m.userData.lin=1;
+ const s=new THREE.Mesh(g,m);s.quaternion.setFromUnitVectors(new V3(0,1,0),f);s.position.copy(f).multiplyScalar(tmin+.012);s.castShadow=s.receiveShadow=false;s.frustumCulled=false;R.bones[0].add(s)}
 function makeHand(){
  if(!window.LUVA||NOGL)return{visible:true,userData:{rest:new V3(.21,-.2,-.48),curl:0,glove:0,hd:{add(){}}},position:{set(){},copy(){}},scale:{setScalar(){}}};
  const R=buildGlove(1),h=new THREE.Group();h.add(R.grp);
- C.add(h);if(!C.parent)S.add(C);h.updateMatrixWorld(true);R.sm.bind(new THREE.Skeleton(R.bones));
+ if(TOUCH)addSleeve(R);C.add(h);if(!C.parent)S.add(C);h.updateMatrixWorld(true);R.sm.bind(new THREE.Skeleton(R.bones));
  h.traverse(o=>{o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false});lin(h);
  h.userData={rest:new V3(.19,-.12,-.48),glove:1,R,hd:R.hd,curl:0};h.position.copy(h.userData.rest);poseHand(0,h);return h}
 const sm01=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -171,15 +180,14 @@ function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null
 let COWT=null;function cowTex(){if(COWT)return COWT;const c=document.createElement('canvas');c.width=c.height=1024;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;COWT=t;
  /* pelagem Nelore: a textura original (malhada) vira branco-gelo, mantendo o relevo do pelo e as dobras
     (o brilho de cada pixel é comparado ao tom típico da sua mancha, para as manchas sumirem sem deixar contorno);
-    focinho, úbere e pele rosada ficam cinza-escuros, e cabeça e pescoço ganham um cinza leve */
+    a pele rosada (úbere) fica cinza; as cores de cada região (focinho, cascos, orelhas, olhos) vêm de nelore(), no index.html */
  const im=new Image();im.onload=()=>{const W=1024;c.width=c.height=W;const x=c.getContext('2d');x.filter='blur(1.5px)';x.drawImage(im,0,0,W,W);x.filter='none';
   const d=x.getImageData(0,0,W,W),a=d.data;
   for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2];if(r+g+b<24)continue;
    const L=.3*r+.59*g+.11*b,s=(r-b)/(r+1),br=Math.min(1,Math.max(0,(s-.18)/.3)),ref=205-100*br,det=Math.max(.84,Math.min(1.1,1+(L/ref-1)*.4));
    const px=(i>>2)%W,py=(i>>2)/W|0,u=px/W,v=py/W;
    let cr=242,cg=240,cb=234;
-   const head=(u<.36&&(v<.34||(v>.42&&v<.74)))?Math.max(0,1-(u-.05)/.32):0;cr-=34*head;cg-=33*head;cb-=30*head;
-   if(r>135&&r-g>38&&b>g-12&&r-b<95){cr=74;cg=70;cb=70}
+   if(r>135&&r-g>38&&b>g-12&&r-b<95){cr=150;cg=144;cb=140}
    a[i]=Math.min(255,cr*det);a[i+1]=Math.min(255,cg*det);a[i+2]=Math.min(255,cb*det)}
   x.putImageData(d,0,0);t.needsUpdate=true};im.src=CW.d;return t}
 /* olho simples e brilhante, sem cílios */
@@ -198,13 +206,13 @@ function tagMat(k){if(TAGM[k])return TAGM[k];const d=TAGS[k%TAGS.length];const s
  return TAGM[k]={f:new THREE.MeshStandardMaterial({map:s.t,roughness:.45,metalness:0}),b:bm}}
 function cowTag(b,k){const m=tagMat(k),add=(o,x,y,z)=>{const root=new THREE.Group();root.add(o);b.add(root);EYES.push({m:root,up:new THREE.Object3D(),x,y,z})};
  /* bandeira: frente e verso, pendurada na orelha direita */
- const f=new THREE.Group();f.position.set(0,0,.335);[1,-1].forEach(s=>{const o=new THREE.Mesh(TAGG,m.f);o.rotation.y=s*Math.PI/2;o.position.x=s*.003;f.add(o)});
- const pin=new THREE.Mesh(Sp(.009,12,8),m.b);pin.position.set(0,-.004,0);f.add(pin);f.rotation.x=-.12;add(f,1.205,1.5,0);
+ const ef=earPt(1.5,.335),eb=earPt(1.515,.34);const f=new THREE.Group();f.position.set(0,0,ef[1]);[1,-1].forEach(s=>{const o=new THREE.Mesh(TAGG,m.f);o.rotation.y=s*Math.PI/2;o.position.x=s*.003;f.add(o)});
+ const pin=new THREE.Mesh(Sp(.009,12,8),m.b);pin.position.set(0,-.004,0);f.add(pin);f.rotation.x=-.12;add(f,1.205,ef[0],0);
  /* botão eletrônico na orelha esquerda */
- const bt=new THREE.Group();bt.position.set(0,0,-.34);const d=new THREE.Mesh(Cy(.017,.017,.008,20),m.b);d.rotation.z=Math.PI/2;bt.add(d);const c=new THREE.Mesh(Sp(.007,10,8),m.b);c.position.x=.005;bt.add(c);add(bt,1.205,1.515,0);
+ const bt=new THREE.Group();bt.position.set(0,0,-eb[1]);const d=new THREE.Mesh(Cy(.017,.017,.008,20),m.b);d.rotation.z=Math.PI/2;bt.add(d);const c=new THREE.Mesh(Sp(.007,10,8),m.b);c.position.x=.005;bt.add(c);add(bt,1.205,eb[0],0);
  f.traverse(o=>{o.castShadow=false});bt.traverse(o=>{o.castShadow=false})}
 function makeCow(x,z,ry,thin,tag){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);const b=new THREE.Group();g.add(b);if(thin)b.scale.set(1,.97,.74);
- const cm=new THREE.Mesh(cowGeo(),new THREE.MeshStandardMaterial({map:cowTex(),roughness:.95,metalness:0,envMapIntensity:.42}));cm.castShadow=cm.receiveShadow=true;cm.frustumCulled=false;b.add(cm);
+ const cm=new THREE.Mesh(cowGeo(),new THREE.MeshStandardMaterial({map:cowTex(),vertexColors:true,roughness:.9,metalness:0,envMapIntensity:.45}));cm.castShadow=cm.receiveShadow=true;cm.frustumCulled=false;b.add(cm);
  [-1,1].forEach(s=>{const e=cowEye(s);e.m.position.set(1.4,1.44,s*.128);b.add(e.m);EYES.push({m:e.m,up:e.up,x:1.4,y:1.44,z:s*.128})});
  cowTag(b,tag||0);
  const ra=new THREE.Object3D();ra.position.set(-1.3,1.0,0);g.add(ra);g.userData.rear=ra;return g}
@@ -412,7 +420,7 @@ function landT(){return TX.land||(TX.land=(()=>{const c=canvasTex(1024,320,(x,W,
 function glassT(){return TX.glass||(TX.glass=canvasTex(256,256,(x,W,H)=>{x.clearRect(0,0,W,H);[[60,40,.28],[130,18,.18],[200,10,.12]].forEach(s=>{x.save();x.translate(s[0],H/2);x.rotate(-.5);const g=x.createLinearGradient(-s[1],0,s[1],0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${s[2]})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-s[1],-H,2*s[1],2*H);x.restore()})}).t)}
 /* folha de planta: forma pontuda, levemente curvada, com nervura central */
 let LEAFG=null;const LEAFM={};
-function leafGeo(){if(LEAFG)return LEAFG;const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(.09,.06,.1,.24,0,.36);s.bezierCurveTo(-.1,.24,-.09,.06,0,0);
+function leafGeo(){if(LEAFG)return LEAFG;const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(.13,.04,.13,.33,0,.35);s.bezierCurveTo(-.13,.33,-.13,.04,0,0);
  const g=new THREE.ShapeGeometry(s,10),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i);uv.setXY(i,X/.2+.5,Y/.36);p.setZ(i,.5*Y*Y+.6*X*X)}g.computeVertexNormals();return LEAFG=g}
 function leafMat(k){if(LEAFM[k])return LEAFM[k];const cs=[['#3f8a3a','#6dbb55'],['#2f6f33','#58a046'],['#4d9a45','#86c766']][k%3];const c=canvasTex(128,256,(x,W,H)=>{const g=x.createLinearGradient(0,H,W,0);g.addColorStop(0,cs[0]);g.addColorStop(1,cs[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
  x.strokeStyle='rgba(230,245,200,.55)';x.lineWidth=3;x.beginPath();x.moveTo(W/2,H);x.lineTo(W/2,0);x.stroke();x.lineWidth=1.4;x.strokeStyle='rgba(220,240,190,.3)';for(let i=1;i<9;i++){const y=H-i*H/9;[-1,1].forEach(s=>{x.beginPath();x.moveTo(W/2,y);x.quadraticCurveTo(W/2+s*20,y-14,W/2+s*48,y-30);x.stroke()})}});
@@ -683,10 +691,10 @@ function tick(t){if(!on){if(menuOn)menuTick(t);return}const dt=Math.min(.05,Math
   if(tk&&tk.act==='hold'&&mon&&(tk.mode==='opu'||tk.mode==='us')&&(holding||st.p>0)&&st.p<1.01)drawUS(mon,tk.mode,st.p,t);
   if(tk&&tk.mode==='opu'&&cart){G2.tubeFill=Math.max(G2.tubeFill,st.p);const tb=OBJ['item:tubo'];if(tb&&tb.o.userData.liq)tb.o.userData.liq.scale.y=Math.max(.05,G2.tubeFill)}
   /* mão: balanço ao andar, gesto ao pegar e alcance durante o procedimento */
-  const r=hand.userData.rest,hh=.44*Math.tan(C.fov*Math.PI/360);const nar=C.aspect<.85;r.set(nar?hh*C.aspect*.95:Math.min(.2,hh*C.aspect*.62),-hh*(nar?.8:.72),-.48);reach=lerp(reach,tk&&tk.act==='hold'&&holding&&near()?1:0,Math.min(1,dt*5));dip=Math.max(0,dip-dt*3.5);const u=hand.userData;u.curl=lerp(u.curl,heldKind?1:0,Math.min(1,dt*7));poseHand(u.curl);
+  const r=hand.userData.rest,hh=.44*Math.tan(C.fov*Math.PI/360);const nar=C.aspect<.85;r.set(nar?hh*C.aspect*.95:Math.min(.2,hh*C.aspect*.62),-hh*(nar?.8:.72)-(TOUCH?hh*.06:0),-.48);reach=lerp(reach,tk&&tk.act==='hold'&&holding&&near()?1:0,Math.min(1,dt*5));dip=Math.max(0,dip-dt*3.5);const u=hand.userData;u.curl=lerp(u.curl,heldKind?1:0,Math.min(1,dt*7));poseHand(u.curl);
   let tx=r.x+Math.sin(P.bob*.5)*.012*mv,ty=r.y+Math.abs(Math.cos(P.bob*.5))*.01*mv-Math.sin(dip*Math.PI)*.06,tz=r.z-Math.sin(dip*Math.PI)*.08;
   if(reach>.01&&OBJ.rear){const lp=C.worldToLocal(wp(OBJ.rear.o));lp.clampLength(0,.85);tx=lerp(tx,lp.x*.55+.05,reach);ty=lerp(ty,lp.y*.55-.06,reach);tz=lerp(tz,Math.max(-.85,lp.z*.7),reach)}
-  hand.position.set(tx,ty,tz);hand.scale.setScalar(C.aspect<.85?.5:.66);
+  hand.position.set(tx,ty,tz);hand.scale.setScalar((C.aspect<.85?.5:.66)*(TOUCH?1.06:1));
   markers.forEach((m,i)=>{const p=wp(m.o.o);m.a.position.set(p.x,p.y+m.o.h+.18+Math.sin(t*3+i)*.08,p.z);m.a.rotation.y=t*1.5;m.r.position.set(p.x,.04,p.z);const k=.85+.15*Math.sin(t*4+i);m.r.scale.set(k,k,k)});
   actUI();edgeArrow();
   if(P.moved&&!q('#ctrl').classList.contains('off')){P.moved=0;clearTimeout(tick.h);tick.h=setTimeout(()=>q('#ctrl').classList.add('off'),4500)}}}

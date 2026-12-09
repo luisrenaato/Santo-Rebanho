@@ -48,6 +48,11 @@ Rodada 3: celular, Nelore e tela de missões
 - Tela "Escolha sua missão": a foto foi substituída pela cena real do jogo em 3D (curral com o lote Nelore e câmera passeando); a foto continua na abertura e serve de reserva sem WebGL. No computador, a tela ficou em duas colunas (missões à esquerda, cena à direita).
 - Cada missão tem botão "Jogar", "Continuar" (em andamento) ou "Jogar novamente" (concluída).
 
+Rodada 4: Nelore mais real e jogo mais aconchegante
+- Vacas Nelore com cores por região, como nas fotos de referência: corpo branco-gelo, pescoço levemente acinzentado, focinho e cascos pretos, contorno escuro dos olhos, orelhas caídas e maiores (cinza por fora, rosadas por dentro) e vassoura da cauda preta. Cupim menor, de vaca (não de touro).
+- Árvores com copas fofas e arredondadas no lugar das folhas pontudas; folhas das plantas do laboratório com ponta arredondada.
+- Celular: luva de cano longo (como a de palpação), que sai pela borda da tela e não mostra mais o corte do punho; mão um pouco mais baixa e 6% maior. No computador nada mudou.
+
 Outras mudanças
 - Mão: só a direita, com a luva do modelo luva.js em branco (branco liso).
 - Ao abrir uma missão em andamento, o jogo pergunta se o jogador quer continuar da tarefa em que parou ou reiniciar.

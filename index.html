@@ -349,16 +349,33 @@ let COW=null,CT={};
 function cowGeo(){if(COW)return COW;const bf=s=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer};
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bf(CW.p)),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(bf(CW.n)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(bf(CW.u)),2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(bf(CW.i)),1));nelore(g);return COW=g}
 /* raça Nelore: tira os chifres (duas peças soltas da malha), levanta o cupim sobre a cernelha e solta a barbela sob o pescoço */
+/* ângulo de queda das orelhas e ponto da orelha (antes da queda) levado para a posição nova: usado para os brincos */
+const EARA=.8;function earPt(y,az){const c=Math.cos(EARA),s=Math.sin(EARA),d=(az-.24)*1.25,h=(y-1.5)*1.45;return[1.5+h*c-d*s,.24+d*c+h*s]}
 function nelore(g){const p=g.attributes.position,ix=g.index.array,n=p.count,par=new Int32Array(n).map((_,i)=>i),f=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
 for(let i=0;i<ix.length;i+=3){const a=f(ix[i]),b=f(ix[i+1]),c=f(ix[i+2]);par[a]=c;par[b]=c}
 const cnt={};for(let i=0;i<n;i++){const r=f(i);cnt[r]=(cnt[r]||0)+1}
 const horn=i=>{const r=f(i);return cnt[r]<400&&p.getY(i)>1.5&&p.getX(i)>1.1};const keep=[];for(let i=0;i<ix.length;i+=3)if(!horn(ix[i]))keep.push(ix[i],ix[i+1],ix[i+2]);g.setIndex(keep);
-const nr=g.attributes.normal.array.slice(),moved=new Uint8Array(n),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);let dy=0,dz=0;
- const hu=.19*Math.exp(-((x-.62)**2)/(2*.15**2)-(z*z)/(2*.16**2))*sm(1.25,1.55,y);
- const dw=.1*Math.exp(-((x-1.0)**2)/(2*.17**2))*Math.exp(-(z*z)/(2*.12**2))*(1-sm(.95,1.2,y))*sm(.6,.85,x);
+const nr=g.attributes.normal.array.slice(),moved=new Uint8Array(n),ear=new Uint8Array(n),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+for(let i=0;i<n;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);let dy=0,dz=0;
+ /* orelhas caídas e um pouco maiores, típicas da Nelore (giram para baixo a partir da base, junto à cabeça) */
+ const az0=Math.abs(z);if(az0>.24&&x>1.05&&x<1.36&&y>1.38&&y<1.66){ear[i]=1;const k=sm(.24,.3,az0),a=EARA*k,c=Math.cos(a),s=Math.sin(a),d=(az0-.24)*(1+.25*k),h=(y-1.5)*(1+.45*k);y=1.5+h*c-d*s;z=Math.sign(z)*(.24+d*c+h*s);p.setY(i,y);p.setZ(i,z);moved[i]=1}
+ const hu=.095*Math.exp(-((x-.62)**2)/(2*.15**2)-(z*z)/(2*.16**2))*sm(1.25,1.55,y);
+ const dw=.11*Math.exp(-((x-1.0)**2)/(2*.17**2))*Math.exp(-(z*z)/(2*.12**2))*(1-sm(.95,1.2,y))*sm(.6,.85,x);
  dy=hu-dw;dz=-z*.35*dw/.1*(1-sm(.95,1.2,y))*.3;if(Math.abs(dy)>1e-4){p.setY(i,y+dy);p.setZ(i,z+dz);moved[i]=1}}
-g.computeVertexNormals();const na=g.attributes.normal.array;for(let i=0;i<n;i++)if(!moved[i]){na[3*i]=nr[3*i];na[3*i+1]=nr[3*i+1];na[3*i+2]=nr[3*i+2]}}
+g.computeVertexNormals();const na=g.attributes.normal.array;for(let i=0;i<n;i++)if(!moved[i]){na[3*i]=nr[3*i];na[3*i+1]=nr[3*i+1];na[3*i+2]=nr[3*i+2]}
+/* cores por região, como na vaca Nelore real: corpo branco-gelo, pescoço e cupim levemente acinzentados, canelas cinza,
+   cascos e focinho pretos, contorno escuro dos olhos, orelha cinza por fora e rosada por dentro, vassoura da cauda preta */
+const C=h=>new THREE.Color(h).convertSRGBToLinear(),W=C(0xffffff),NK=C(0xd2d0cb),LG=C(0xc9c6c0),BK=C(0x2b2826),EY=C(0x57524e),EI=C(0xeaae95),EO=C(0xbdb8b1),col=[],c=new THREE.Color();
+for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),az=Math.abs(z);c.copy(W);
+ c.lerp(NK,.75*Math.exp(-((x-.75)**2)/(2*.32**2))*sm(1.05,1.45,y)*(1-sm(1.15,1.3,x)));
+ c.lerp(LG,.7*(1-sm(.3,.62,y)));
+ if(ear[i]&&az>.255)c.copy(na[3*i]>0?EI:EO);
+ const e=Math.hypot(x-1.4,y-1.44,az-.128);c.lerp(EY,.85*(1-sm(.035,.065,e)));
+ c.lerp(BK,sm(1.57,1.65,x)*sm(.95,1.05,y)*(y<1.35?1:0));
+ c.lerp(BK,1-sm(.06,.12,y));
+ c.lerp(BK,sm(-1.5,-1.6,x)*(1-sm(.1,.14,az)));
+ col.push(c.r,c.g,c.b)}
+g.setAttribute('color',new THREE.Float32BufferAttribute(col,3))}
 function tex(k,enc){if(!CT[k]){const t=new THREE.TextureLoader().load(CW[k]);if(enc)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;CT[k]=t}return CT[k]}
 let CA=null;
 const ss3=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
@@ -493,7 +510,7 @@ function limb(g,a,b,r1,r2,m){const A=new THREE.Vector3(a[0],a[1],a[2]),B=new THR
 let CIN=null,PL=null,PT=0;
 function setCap(a,b){const c=$('#cap');if(!c)return;if(!a){c.hidden=true;c._a=null;return}c.hidden=false;if(c._a!==a){c._a=a;$('#capA').textContent=a}if(c._b!==b){c._b=b;$('#capB').textContent=b||''}}
 function setFlash(v){const f=$('#flash');if(f)f.style.opacity=v}
-/* ---- árvores com folhagem em cartões ---- */
+/* ---- árvores com copa fofa e arredondada ---- */
 let LFT=null,BKT=null;
 function leafTex(){if(LFT)return LFT;const W=512,c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');
 for(let i=0;i<210;i++){const l=20+Math.random()*26,w=6.5+Math.random()*7,hue=86+Math.random()*36,li=20+Math.random()*28;x.save();x.translate(26+Math.random()*(W-52),26+Math.random()*(W-52));x.rotate(Math.random()*6.283);
@@ -515,11 +532,17 @@ mesh(Cy(.17,.3,3.2,28),bk,0,1.6,0,g);mesh(Cy(.3,.58,.5,28),bk,0,.22,0,g);
 [[.7,.1,.5],[-.7,.1,.4],[.2,.1,-.8],[-.3,.1,-.7],[.8,.05,-.3],[-.75,.05,-.2]].forEach(b=>limb(g,[0,.4,0],b,.15,.04,bk));
 const br=[[.9,3.8,.3],[-.9,4.1,-.4],[.2,4.4,.9],[-.4,4.2,-.9],[.7,4.6,-.6]];br.forEach(b=>limb(g,[0,2.6,0],b,.12,.04,bk));
 for(let i=0;i<14;i++){const b=br[i%5];limb(g,b,[b[0]*1.4+(Math.random()-.5)*1.2,b[1]+.6+Math.random()*1.2,b[2]*1.4+(Math.random()-.5)*1.2],.04,.015,bk)}
-const cr=new THREE.Group();g.add(cr);const n=640,im=new THREE.InstancedMesh(new THREE.PlaneGeometry(2,2),M(0xffffff,{map:leafTex(),alphaTest:.45,side:THREE.DoubleSide,roughness:.82}),n),d=new THREE.Object3D(),c=new THREE.Color();
-for(let i=0;i<n;i++){let x2,y2,z2;do{x2=Math.random()*2-1;y2=Math.random()*2-1;z2=Math.random()*2-1}while(x2*x2+y2*y2+z2*z2>1);
-d.position.set(x2*3.3,5.4+y2*2.3,z2*3.3);d.rotation.set(Math.random()*3.14,Math.random()*6.28,Math.random()*3.14);d.scale.setScalar(.72+Math.random()*.7);d.updateMatrix();im.setMatrixAt(i,d.matrix);
-const sh=.5+.5*Math.min(1,Math.max(0,(y2+1)/2*.8+(1-Math.sqrt(x2*x2+z2*z2))*.25+.1)),yl=Math.random()<.12?1.25:1;c.setRGB(sh*yl*(.72+Math.random()*.3),sh*(.78+Math.random()*.25),sh*(.46+Math.random()*.4));im.setColorAt(i,c)}
-im.frustumCulled=false;cr.add(im);TR.push({g:cr,s:seed})}
+/* copa fofa (estilo aconchegante): bolotas arredondadas e levemente onduladas, mais claras em cima, onde bate o sol */
+const cr=new THREE.Group();g.add(cr);const fm=foliageMat(),rnd=k=>{const s=Math.sin(seed*91.7+k*12.9898)*43758.5453;return s-Math.floor(s)};
+const P=[[0,5.9,0,2.2],[1.7,5.3,.5,1.7],[-1.6,5.4,-.3,1.75],[.4,5.2,1.7,1.6],[-.5,5.3,-1.7,1.65],[1.1,6.6,-.9,1.45],[-1.1,6.6,.9,1.45],[1.9,4.6,-1.2,1.25],[-1.9,4.6,1.1,1.25],[0,7.1,0,1.3],[1.2,4.5,1.6,1.15],[-1.3,4.5,-1.5,1.15]];
+P.forEach((b,k)=>{const o=new THREE.Mesh(foliageGeo(),fm);o.position.set(b[0]+(rnd(k)-.5)*.3,b[1]+(rnd(k+20)-.5)*.3,b[2]+(rnd(k+40)-.5)*.3);o.scale.set(b[3]*(.95+rnd(k+60)*.15),b[3]*(.82+rnd(k+80)*.12),b[3]*(.95+rnd(k+90)*.15));o.rotation.y=rnd(k+99)*6.28;o.castShadow=true;o.receiveShadow=true;cr.add(o)});
+TR.push({g:cr,s:seed})}
+let FOLG=null,FOLM=null;
+function foliageGeo(){if(FOLG)return FOLG;const g=new THREE.SphereGeometry(1,40,28),p=g.attributes.position,v=new THREE.Vector3(),cl=[],lo=new THREE.Color(0x3d6b2c).convertSRGBToLinear(),mi=new THREE.Color(0x6a9b3c).convertSRGBToLinear(),hi=new THREE.Color(0xa9cf62).convertSRGBToLinear(),c=new THREE.Color();
+for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const n=Math.sin(v.x*5.1+v.y*3.3)*Math.sin(v.z*4.7-v.y*2.1)*.07+Math.sin(v.x*11+v.z*9.3+v.y*7)*.025;v.multiplyScalar(1+n);p.setXYZ(i,v.x,v.y,v.z);
+ const t=Math.min(1,Math.max(0,(v.y*.5+.5)));c.copy(lo).lerp(mi,Math.min(1,t*1.6));if(t>.6)c.lerp(hi,(t-.6)/.4*.85);cl.push(c.r,c.g,c.b)}
+g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.computeVertexNormals();return FOLG=g}
+function foliageMat(){return FOLM||(FOLM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,envMapIntensity:.55}))}
 /* ---- pátio da casa ---- */
 function dirtTex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#74604a';x.fillRect(0,0,256,256);
 for(let i=0;i<1800;i++){const v=70+Math.random()*80;x.fillStyle='rgba('+(v|0)+','+(v*.82|0)+','+(v*.62|0)+','+(.15+Math.random()*.4)+')';x.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*2)}

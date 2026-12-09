@@ -124,8 +124,8 @@ As unidades estão em metros; o eixo y aponta para cima.
 ### Vacas Nelore
 
 O modelo da vaca é o do cliente (embutido no `index.html`, em `CW`), adaptado ao carregar:
-- `nelore(g)` no `index.html` remove os chifres (duas peças soltas da malha), levanta o cupim sobre a cernelha e solta a barbela sob o pescoço.
-- `cowTex()` no `jogo.js` repinta a textura malhada original em branco-gelo, mantendo o relevo do pelo, com focinho e úbere cinza-escuros.
+- `nelore(g)` no `index.html` remove os chifres (duas peças soltas da malha), levanta um cupim pequeno (de vaca) sobre a cernelha, solta a barbela sob o pescoço e deixa as orelhas caídas e maiores (`EARA` é o ângulo de queda; `earPt` reposiciona os brincos). Também pinta as cores de cada região por vértice: focinho e cascos pretos, olhos com contorno escuro, orelhas cinza por fora e rosadas por dentro, vassoura da cauda preta e pescoço levemente acinzentado.
+- `cowTex()` no `jogo.js` repinta a textura malhada original em branco-gelo, mantendo o relevo do pelo; as cores por vértice são multiplicadas por ela.
 
 Todas as vacas usam a mesma geometria e a mesma animação.
 
@@ -139,6 +139,7 @@ Na tela "Escolha sua missão", o canvas do jogo é movido para o topo (no comput
 
 - **Campo de visão:** `walkFov()` garante pelo menos 70° na horizontal quando a tela é estreita (celular em pé), com ângulo vertical base de 52° no celular e 48° no computador. O modo microscópio volta aos 42° originais (`FOV0`).
 - **Joystick:** fica 64 px acima da borda inferior, para o polegar não cair na área de girar a câmera.
+- **Luva:** em telas de toque, `addSleeve()` dá à luva um cano longo que sai pela borda da tela (sem corte visível no punho), e a mão fica um pouco mais baixa e 6% maior. No computador a mão não muda.
 
 - **Tela cheia:** botão no topo. Com o celular deitado, o primeiro toque na cena já expande. No iPhone, o Safari não permite tela cheia em sites; o botão explica como adicionar à Tela de Início.
 - **Balões compactos:** em telas até 760 px de largura ou 500 px de altura (bloco `@media` no `jogo.css`).
