@@ -75,7 +75,7 @@ Uma seta azul sobre o alvo (e na borda da tela, quando ele está fora de vista) 
 1. Clone o repositório.
 2. Abra o `index.html` no navegador, com internet (o Three.js vem de CDN, com reserva no jsDelivr).
 3. Sem internet ou sem WebGL, a interface abre e as etapas continuam navegáveis, com um aviso no lugar do 3D.
-4. Site: https://luisrenaato.github.io/Santo-Rebanho-/
+4. Site: [Santo Rebanho](https://luisrenaato.github.io/Santo-Rebanho/)
 
 ---
 
