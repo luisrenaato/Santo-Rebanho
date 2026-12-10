@@ -177,19 +177,8 @@ function holdItem(kind){if(held){held.parent&&held.parent.remove(held);held=null
 
 /* ---------- vacas ---------- */
 /* textura da vaca suavizada (sem o relevo granulado que gerava "quadradinhos") */
-let COWT=null;function cowTex(){if(COWT)return COWT;const c=document.createElement('canvas');c.width=c.height=1024;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;COWT=t;
- /* pelagem Nelore: a textura original (malhada) vira branco-gelo, mantendo o relevo do pelo e as dobras
-    (o brilho de cada pixel é comparado ao tom típico da sua mancha, para as manchas sumirem sem deixar contorno);
-    a pele rosada (úbere) fica cinza; as cores de cada região (focinho, cascos, orelhas, olhos) vêm de nelore(), no index.html */
- const im=new Image();im.onload=()=>{const W=1024;c.width=c.height=W;const x=c.getContext('2d');x.filter='blur(1.5px)';x.drawImage(im,0,0,W,W);x.filter='none';
-  const d=x.getImageData(0,0,W,W),a=d.data;
-  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2];if(r+g+b<24)continue;
-   const L=.3*r+.59*g+.11*b,s=(r-b)/(r+1),br=Math.min(1,Math.max(0,(s-.18)/.3)),ref=205-100*br,det=Math.max(.84,Math.min(1.1,1+(L/ref-1)*.4));
-   const px=(i>>2)%W,py=(i>>2)/W|0,u=px/W,v=py/W;
-   let cr=242,cg=240,cb=234;
-   if(r>135&&r-g>38&&b>g-12&&r-b<95){cr=150;cg=144;cb=140}
-   a[i]=Math.min(255,cr*det);a[i+1]=Math.min(255,cg*det);a[i+2]=Math.min(255,cb*det)}
-  x.putImageData(d,0,0);t.needsUpdate=true};im.src=CW.d;return t}
+/* pelagem Nelore: textura do modelo Brahman já clareada para branco-gelo (ver cowMat no index.html) */
+function cowTex(){return cowMat().map}
 /* olho simples e brilhante, sem cílios */
 const EYEM=M(0x080707,{roughness:.32,envMapIntensity:.08});EYEM.color.convertSRGBToLinear();const EYEH=new THREE.MeshBasicMaterial({color:0xffffff});
 const LIDM=new THREE.MeshStandardMaterial({color:new THREE.Color(0x4a4541).convertSRGBToLinear(),roughness:.85});LIDM.userData.lin=1;
@@ -207,17 +196,13 @@ function tagMat(k){if(TAGM[k])return TAGM[k];const d=TAGS[k%TAGS.length];const s
  x.font='700 15px Inter,Segoe UI,sans-serif';x.globalAlpha=.75;x.fillText('SR',W/2,H*.33)});
  const bm=M(new THREE.Color(d.c).getHex(),{roughness:.45});bm.color.convertSRGBToLinear();bm.userData.lin=1;
  return TAGM[k]={f:new THREE.MeshStandardMaterial({map:s.t,roughness:.45,metalness:0}),b:bm}}
-function cowTag(b,k){const m=tagMat(k),add=(o,x,y,z)=>{const root=new THREE.Group();root.add(o);b.add(root);EYES.push({m:root,up:new THREE.Object3D(),x,y,z})};
- /* bandeira: frente e verso, pendurada na orelha direita */
- /* bandeira amarela só na orelha direita, pendurada na borda de baixo e um pouco à frente, para aparecer inteira */
- [1].forEach(sd=>{const lo=earAt(sd,.5,-1).y<earAt(sd,.5,1).y?-1:1,ef=earAt(sd,.55,lo*.8,.03);const f=new THREE.Group();f.position.set(0,0,ef.z);
-  [1,-1].forEach(s=>{const o=new THREE.Mesh(TAGG,m.f);o.rotation.y=s*Math.PI/2;o.position.x=s*.003;f.add(o)});
-  const pin=new THREE.Mesh(Sp(.009,12,8),m.b);pin.position.set(0,-.004,0);f.add(pin);f.scale.setScalar(1.35);f.rotation.x=sd*-.12;add(f,ef.x,ef.y,0);f.traverse(o=>{o.castShadow=false})})}
+function cowTag(ci,k){const m=tagMat(k),f=new THREE.Group();[1,-1].forEach(s=>{const o=new THREE.Mesh(TAGG,m.f);o.rotation.y=s*Math.PI/2;o.position.x=s*.003;f.add(o)});
+ /* bandeira amarela na orelha direita: acompanha a orelha quando ela mexe */
+ const pin=new THREE.Mesh(Sp(.009,12,8),m.b);pin.position.set(0,-.004,0);f.add(pin);f.scale.setScalar(1.35);f.rotation.x=-.12;f.position.set(.81,1.64,.315);f.traverse(o=>{o.castShadow=false});ci.ears[0].k.add(f)}
 function makeCow(x,z,ry,thin,tag){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;G.add(g);const b=new THREE.Group();g.add(b);if(thin)b.scale.set(1,.97,.74);
- const cm=new THREE.Mesh(cowGeo(),new THREE.MeshStandardMaterial({map:cowTex(),vertexColors:true,roughness:.93,metalness:0,envMapIntensity:.35}));cm.castShadow=cm.receiveShadow=true;cm.frustumCulled=false;b.add(cm);
- [-1,1].forEach(s=>{const e=cowEye(s);e.m.position.set(EYEP[0],EYEP[1],s*EYEP[2]);b.add(e.m);EYES.push({m:e.m,up:e.up,x:EYEP[0],y:EYEP[1],z:s*EYEP[2]})});
- cowTag(b,tag||0);
- const ra=new THREE.Object3D();ra.position.set(-1.3,1.0,0);g.add(ra);g.userData.rear=ra;return g}
+ const ci=cowMesh(),cm=ci.m;b.add(cm);g.userData.ci=ci;
+ cowTag(ci,tag||0);
+ const ra=new THREE.Object3D();ra.position.set(-1.25,1.0,0);g.add(ra);g.userData.rear=ra;return g}
 function fadeOut(g,dur){const ms=[];g.traverse(o=>{if(o.material){o.material.transparent=true;ms.push(o.material)}});tween(dur,k=>ms.forEach(m=>m.opacity=1-k),()=>{G.remove(g)})}
 
 /* ---------- campo ---------- */
@@ -425,9 +410,8 @@ function glassT(){return TX.glass||(TX.glass=canvasTex(256,256,(x,W,H)=>{x.clear
 let LEAFG=null;const LEAFM={};
 function leafGeo(){if(LEAFG)return LEAFG;const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(.13,.04,.13,.33,0,.35);s.bezierCurveTo(-.13,.33,-.13,.04,0,0);
  const g=new THREE.ShapeGeometry(s,10),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i);uv.setXY(i,X/.2+.5,Y/.36);p.setZ(i,.5*Y*Y+.6*X*X)}g.computeVertexNormals();return LEAFG=g}
-function leafMat(k){if(LEAFM[k])return LEAFM[k];const cs=[['#3f8a3a','#6dbb55'],['#2f6f33','#58a046'],['#4d9a45','#86c766']][k%3];const c=canvasTex(128,256,(x,W,H)=>{const g=x.createLinearGradient(0,H,W,0);g.addColorStop(0,cs[0]);g.addColorStop(1,cs[1]);x.fillStyle=g;x.fillRect(0,0,W,H);
- x.strokeStyle='rgba(230,245,200,.55)';x.lineWidth=3;x.beginPath();x.moveTo(W/2,H);x.lineTo(W/2,0);x.stroke();x.lineWidth=1.4;x.strokeStyle='rgba(220,240,190,.3)';for(let i=1;i<9;i++){const y=H-i*H/9;[-1,1].forEach(s=>{x.beginPath();x.moveTo(W/2,y);x.quadraticCurveTo(W/2+s*20,y-14,W/2+s*48,y-30);x.stroke()})}});
- const m=new THREE.MeshStandardMaterial({map:c.t,roughness:.6,side:THREE.DoubleSide});m.userData.lin=1;return LEAFM[k]=m}
+function leafMat(k){if(LEAFM[k])return LEAFM[k];const tn=[0xffffff,0xc8dcc0,0xf0ffe0][k%3];const t=new THREE.TextureLoader().load(TREE_TX.leaf);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+ const m=new THREE.MeshStandardMaterial({map:t,color:tn,roughness:.6,side:THREE.DoubleSide});m.color.convertSRGBToLinear();m.userData.lin=1;return LEAFM[k]=m}
 /* planta de vaso bonita: vaso de cerâmica com borda, terra e folhas arqueadas em hastes */
 function nicePlant(par,x,y,z,s,pot){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);par.add(g);
  const pr=[[0,0],[.15,0],[.17,.02],[.2,.28],[.215,.3],[.215,.34],[.19,.34],[.18,.31],[0,.31]].map(p=>new THREE.Vector2(p[0],p[1]));

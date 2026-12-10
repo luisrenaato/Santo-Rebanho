@@ -25,3 +25,20 @@ Versão 2 (vaca Nelore refeita):
 - Olhos menores, com pálpebra pesada (olhar calmo).
 
 Versão 3: olho preto liso (sem a "bola" em cima) e brinco amarelo só na orelha direita, pendurados na borda de baixo.
+
+Versão 4 (modelo e texturas reais):
+- Vaca trocada pelo modelo 3D Brahman (brahman-cow.glb), com pelagem clareada para o branco-gelo do Nelore,
+  mapa de relevo (normal) e rugosidade do próprio modelo. Usada no curral, no tronco e na cena do menu.
+- Olhos agora vêm da textura do modelo; o brinco amarelo continua na orelha direita.
+- Árvores com casca real da Gleditsia triacanthos (cor + relevo) e folhas compostas reais recortadas por máscara.
+- Copas e arbustos com textura de folhagem; plantas de vaso do laboratório com folha real.
+
+Versão 5 (mais realismo + comportamento natural da vaca):
+- Cada vaca tem malha própria e se mexe sozinha, sem sincronia entre elas:
+  respira, pisca (às vezes duas vezes), mexe e gira as orelhas, abana o rabo,
+  olha para os lados e de vez em quando abaixa a cabeça para pastar, mastigando.
+- Pelagem Nelore: corpo branco-gelo, pescoço e cupim mais cinza, contorno escuro dos olhos,
+  relevo, oclusão e brilho de pelo tirados das texturas do modelo em resolução cheia.
+- Árvores refeitas: galhos de verdade e raminhos com folhas compostas reais da Gleditsia,
+  mais escuros por dentro da copa e mais claros no lado do sol, balançando com o vento.
+- Casca do tronco em resolução maior e relevo mais forte; arbustos com as mesmas folhas reais.
