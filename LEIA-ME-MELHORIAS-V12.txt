@@ -1,0 +1,29 @@
+SANTO REBANHO — MELHORIAS V12 (15/12/2026)
+
+BRINCO NA ORELHA DE VERDADE (causa encontrada)
+- Medido nos vertices da malha: orelha x .71-.84, y 1.63-1.78,
+  ponta z +-0.373, centro (.80,1.69,+-.28). Focinho x max 1.189.
+- O pino do brinco estava em (1.205,1.403,.293): alem do focinho e
+  abaixo do queixo — por isso o brinco amarelo aparecia la embaixo
+  no pescoco/peito, longe da orelha, em todas as versoes anteriores.
+- O pivo da orelha tambem estava errado (1.08,1.56,.24) e o peso de
+  animacao cobria uma regiao sem vertices da orelha: a orelha nao
+  mexia e o brinco balancava solto.
+- Correcao: pino no meio da orelha (.815,1.675,+-.295), bandeira
+  amarela encostada na face externa, botao na outra orelha espelhado,
+  pivo na base real da orelha (.76,1.70,.20), peso de animacao so na
+  lamina da orelha saturando 1 no pino. Chifre (y>1.78) peso ZERO.
+  Orelha e brinco mexem juntos, sem deformar.
+
+LABORATORIO
+- Carrega e funciona (tarefa 6/13, estufa, relogio, janela).
+- Grama do cenario externo vazava para dentro da sala pela vista da
+  janela: corte no plano da parede da janela (x=-4,05), pasto so
+  aparece fora do vidro; ao voltar ao campo o corte e removido.
+
+TESTE VISUAL REAL (antes de entregar)
+- Chrome headless WebGL/SwiftShader, prints em ../prints-v12/:
+  close lateral/frente das 3 vacas com brinco amarelo preso na
+  orelha, laboratorio carregado/andando/janela sem grama dentro.
+- Erros: so fontes externas bloqueadas no ambiente de teste.
+- Cache-bust ?v=20261215v12.
