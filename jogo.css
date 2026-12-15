@@ -140,7 +140,7 @@ body[data-v="sim"] main{max-width:none;padding:0;margin:0}
   .act{width:70px;height:70px;font-size:13px;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(30px + env(safe-area-inset-bottom,0px))}
   .act svg{inset:-5px;width:80px;height:80px}
   .act svg circle{stroke-width:7}
-  .joy{width:96px;height:96px;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .joy{width:96px;height:96px;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px))}
   .joy i{width:42px;height:42px;margin:-21px 0 0 -21px}
   .toast{bottom:calc(128px + env(safe-area-inset-bottom,0px));font-size:13.5px;padding:8px 14px 8px 10px}
   .ctrl{bottom:calc(128px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;width:max-content;max-width:78%;font-size:12.5px}
@@ -161,3 +161,64 @@ body[data-v="sim"] main{max-width:none;padding:0;margin:0}
   .fstip{top:calc(54px + env(safe-area-inset-top,0px))}
 }
 @media (prefers-reduced-motion:reduce){.say.in,.say.out,.say-f,.act,.fim,.fim-card,.fim-dots i,.fsb.pulse,.rs,.rs-card{animation:none}}
+
+/* ---------- versão da apresentação (dez/2026): estrelas, certificado e botão de som ---------- */
+#sim .top2 .fsb{margin-right:0}
+#sim .top2 .snd{margin-right:auto;width:40px;padding:0;justify-content:center}
+.snd svg{width:20px;height:20px}
+.fim-stars{display:flex;justify-content:center;gap:10px;margin:-6px 0 6px}
+.fim-stars i{width:46px;height:46px;display:block;color:#e3edf3;animation:starIn .5s cubic-bezier(.2,1.6,.4,1) both}
+.fim-stars i.on{color:#f6b73c;filter:drop-shadow(0 4px 8px rgba(246,183,60,.45))}
+.fim-stars svg{width:100%;height:100%;fill:currentColor}
+@keyframes starIn{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.fim-hint{margin:0 0 14px;min-height:1em;font-size:13px;color:#4a6377}
+.fim-cert{display:flex;gap:8px;margin:0 0 12px}
+.fim-cert input{flex:1;min-width:0;min-height:48px;border-radius:14px;border:1.5px solid #cfe3ee;padding:0 12px;font:400 15px "Inter",system-ui,sans-serif;color:#0b2b45}
+.fim-cert input:focus{outline:3px solid #41b6e6;outline-offset:1px;border-color:#41b6e6}
+.fim-cert button{min-height:48px;border-radius:14px;border:0;padding:0 14px;background:#a4d65e;color:#0b2b45;font:700 14.5px "Inter",system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 #7fae3e}
+.fim-cert button:hover{background:#b2df70}
+.fim-cert button:focus-visible{outline:3px solid #41b6e6;outline-offset:3px}
+@media (max-width:420px){.fim-cert{flex-direction:column}.fim-card{padding:26px 18px 18px}}
+@media (max-height:640px){.fim-card{max-height:calc(100% - 20px);overflow:auto}.fim-badge{display:none}}
+@media (prefers-reduced-motion:reduce){.fim-stars i{animation:none}}
+.tp-msg{margin:-4px 0 10px!important;padding:8px 10px;border-radius:12px;background:#fff4e5;color:#8a4b00!important;font:600 13.5px/1.35 "Inter",system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.tp-msg[hidden]{display:none}
+.tp-msg.shake{animation:tpShake .35s ease}
+@keyframes tpShake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+/* microscópio: faixa direita para acelerar 2x */
+.ff{position:absolute;top:72px;right:0;bottom:0;width:34%;z-index:6;display:flex;align-items:center;justify-content:flex-end;padding-right:calc(14px + env(safe-area-inset-right,0px));touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;background:linear-gradient(90deg,rgba(65,182,230,0),rgba(65,182,230,.08));transition:background .2s}
+.ff[hidden]{display:none}
+.ff-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 12px 10px;border-radius:18px;background:rgba(11,43,69,.55);color:#fff;font-family:"Inter",system-ui,sans-serif;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .15s,background .15s;pointer-events:none}
+.ff-c svg{width:26px;height:26px}
+.ff-c b{font-size:15px;font-weight:800}
+.ff-c small{font-size:11px;opacity:.85;max-width:88px;text-align:center;line-height:1.25}
+.ff.on{background:linear-gradient(90deg,rgba(65,182,230,0),rgba(65,182,230,.22))}
+.ff.on .ff-c{background:#0a86c9;transform:scale(1.08)}
+.ff.on .ff-c small{display:none}
+/* calendário da IATF: janela no centro da tela, com a cena desfocada atrás */
+.cp-bg{position:absolute;inset:0;z-index:20;background:rgba(8,30,48,.42);-webkit-backdrop-filter:blur(14px) saturate(.85);backdrop-filter:blur(14px) saturate(.85);animation:fimIn .25s ease both}
+.cp-bg[hidden],.cpanel[hidden]{display:none}
+.cpanel{position:absolute;left:50%;top:50%;z-index:21;transform:translate(-50%,-50%);width:min(92%,400px);max-height:calc(100% - 24px);overflow:auto;background:#fff;color:#0b2b45;border-radius:26px;box-shadow:0 30px 70px -24px rgba(0,0,0,.6);font-family:"Inter",system-ui,sans-serif;animation:cpIn .35s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes cpIn{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}}
+.cp-h{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 14px 20px;background:#0077c8;color:#fff;font:800 15px "Inter",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.cp-h button{width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:400 24px/1 "Inter",system-ui,sans-serif;cursor:pointer}
+.cp-b{padding:16px 20px 20px}
+.cp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.cp-row button{width:60px;height:60px;border:0;border-radius:18px;background:#e8f5fb;color:#0077c8;font:800 30px/1 "Inter",system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,90,150,.15);touch-action:manipulation}
+.cp-row button:disabled{opacity:.35;cursor:default}
+.cp-row button:not(:disabled):active{transform:scale(.94)}
+.cpanel output{flex:1;text-align:center;font:800 64px/1 "Inter",system-ui,sans-serif;letter-spacing:-.03em;color:#0b2b45}
+.cp-line{display:flex;justify-content:space-between;align-items:flex-start;margin:4px 2px 14px;height:28px}
+.cp-line i{position:relative;width:10px;height:10px;border-radius:50%;background:#d7e6ee;flex:none}
+.cp-line i.p{background:#41b6e6}
+.cp-line i.c{background:#0077c8;transform:scale(1.45);box-shadow:0 0 0 3px rgba(0,119,200,.18)}
+.cp-line i span{position:absolute;top:14px;left:50%;transform:translateX(-50%);font:700 10px "Inter",system-ui,sans-serif;color:#4a8a1c;white-space:nowrap}
+.cp-ev{margin:0 0 14px;min-height:2.8em;font:500 15px/1.45 "Inter",system-ui,sans-serif;color:#0b2b45;text-align:center}
+.cpanel .tp-msg{margin:-4px 0 12px!important}
+.cp-ok{display:block;width:100%;min-height:52px;border:0;border-radius:16px;background:#4a8a1c;color:#fff;font:700 16.5px "Inter",system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 0 #376a12}
+.cp-ok:hover{background:#3f7a15}
+.cp-ok:focus-visible,.cp-row button:focus-visible,.cp-h button:focus-visible{outline:3px solid #41b6e6;outline-offset:3px}
+/* com o calendário aberto, só ele aparece */
+#stage.cal .sayw,#stage.cal .say,#stage.cal #joy,#stage.cal #act,#stage.cal #edge,#stage.cal .ctrl,#stage.cal .toast{visibility:hidden}
+@media (max-height:500px) and (orientation:landscape){.cp-b{padding:10px 16px 14px}.cpanel output{font-size:44px}.cp-row button{width:50px;height:50px}.cp-ev{min-height:0;font-size:13px;margin-bottom:10px}.cp-h{padding:8px 10px 8px 16px}}
+@media (prefers-reduced-motion:reduce){.cp-bg,.cpanel{animation:none}}
