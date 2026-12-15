@@ -25,7 +25,7 @@ Ao tocar em **Vamos começar**, o jogador escolhe entre **Treinar** (as três mi
 - Estrelas por missão com explicação de cada erro, recorde de tempo e certificado compartilhável.
 - Sons, partículas de comemoração nas cores da marca e botão de silenciar.
 - Curral com piso de tábuas de madeira e terra só nas baias dos animais, com tufos de capim.
-- Mais leve: árvores e grama desenhadas só quando aparecem na tela e resolução que se ajusta ao aparelho, sem perder qualidade.
+- Mais leve: árvores e grama desenhadas só quando aparecem na tela e resolução que se ajusta no PC, sem perder qualidade; no celular a imagem fica sempre nítida.
 - Laboratório com porta no centro e janelas dos dois lados que mostram o curral de verdade, e entrada e saída livres a qualquer momento.
 - Calendários (protocolo da IATF e ciclo da receptora na TE) no centro da tela, com fundo desfocado.
 - Microscópio com aceleração 2x e um curral para cada animal da missão.

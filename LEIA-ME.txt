@@ -32,6 +32,7 @@ Versão da apresentação do MVP (15/12/2026)
 - v16: todo calendário abre o painel central com fundo desfocado. A TE ganhou o calendário do ciclo da receptora (D0 = cio; transferir no D7). Dia errado conta como erro e explica por quê.
 - v16: terra das baias uniforme no marrom escuro (sem manchas claras) e tufos de capim menores, sempre dentro da terra.
 - v16: galpão da Santo Rebanho atrás do laboratório (visto do campo e pela janela do fundo). De dentro do laboratório não aparecem os morros.
+- v17: no celular a imagem voltou a ficar nítida (resolução 2x e antialias, sem baixar a resolução sozinha). No PC nada muda.
 - v16, desempenho: sombras recalculadas a cada 3 quadros, resolução máxima 1,5 (antes 2), sem antisserrilhado em tela de alta densidade, grama distante sem sombra, resolução adaptativa podendo descer até 0,75 em aparelho fraco.
 - Versão dos arquivos: ?v=20261215mvp16.
 
