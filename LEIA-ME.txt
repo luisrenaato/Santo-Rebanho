@@ -29,7 +29,11 @@ Versão da apresentação do MVP (15/12/2026)
 - v15: quadro da equipe e relógio passaram para a parede ao lado da porta.
 - v15: o jogador entra e sai do laboratório quando quiser (botão Entrar/Sair perto da porta). Se a tarefa atual é do outro lado, a seta aponta a porta.
 - v15: correção do céu preto. Ao entrar no laboratório, o céu era copiado sem a textura e ficava escuro, inclusive depois, no campo. Agora não se copia mais nada. As sombras do cenário de fora ficam desligadas enquanto se está dentro do laboratório (deixa mais leve).
-- Versão dos arquivos: ?v=20261215mvp15.
+- v16: todo calendário abre o painel central com fundo desfocado. A TE ganhou o calendário do ciclo da receptora (D0 = cio; transferir no D7). Dia errado conta como erro e explica por quê.
+- v16: terra das baias uniforme no marrom escuro (sem manchas claras) e tufos de capim menores, sempre dentro da terra.
+- v16: galpão da Santo Rebanho atrás do laboratório (visto do campo e pela janela do fundo). De dentro do laboratório não aparecem os morros.
+- v16, desempenho: sombras recalculadas a cada 3 quadros, resolução máxima 1,5 (antes 2), sem antisserrilhado em tela de alta densidade, grama distante sem sombra, resolução adaptativa podendo descer até 0,75 em aparelho fraco.
+- Versão dos arquivos: ?v=20261215mvp16.
 
 Como executar
 - Rode um servidor local na pasta (ex.: python -m http.server) e abra http://localhost:8000, com internet (three.js vem do CDN cdnjs; há reserva no jsDelivr).

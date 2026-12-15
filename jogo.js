@@ -98,7 +98,7 @@ te:{t:'Preparar uma receptora',items:['implante','palheta','transdutor'],cal:7,t
  {w:'campo',act:'choice',r:0,thin:[0,1,0],o:['Boa condição corporal e ciclando','Muito magra','Sem ciclo regular'],txt:'Escolha a receptora',sub:'As receptoras estão no curral de espera. Qual tem mais chance de gestar o embrião?',ok:'Isso! Saúde e ciclo regular elevam a chance de prenhez.',no:[0,'Muito magra: com a condição corporal baixa, ela tem pouca reserva para manter a gestação. Escolha outra.','Sem ciclo regular: o útero dela não acompanha o estágio do embrião. Escolha outra.']},
  {act:'pick',item:'implante',txt:'Pegue o implante hormonal',sub:'Ele está na mesa de materiais.'},
  {act:'use',tgt:'rear',txt:'Aplique o implante na receptora',sub:'Com a receptora contida no tronco, fique atrás dela e toque para aplicar.',btn:'Aplicar'},
- {act:'days',tgt:'calendario',max:7,txt:'Sincronize o ciclo até o D7',sub:'Toque no calendário. O ciclo da receptora precisa acompanhar o estágio do embrião.',btn:'+1 dia',ok:'Ciclo sincronizado com o embrião.'},
+ {act:'days',tgt:'calendario',max:7,pick:1,txt:'Sincronize o ciclo da receptora',sub:'Abra o calendário da mesa e marque o dia em que o ciclo dela acompanha o embrião de 7 dias.',btn:'Abrir',ok:'Ciclo sincronizado com o embrião.'},
  {act:'pick',item:'palheta',txt:'Pegue a palheta com o embrião',sub:'Ela está na caixa térmica da mesa.'},
  {act:'hold',tgt:'rear',mode:'tr',txt:'Segure para inovular o embrião',sub:'O embrião é depositado no útero com uma pipeta fina.',ok:'Embrião transferido.'},
  {act:'pick',item:'transdutor',txt:'Pegue o transdutor do ultrassom',sub:'Cerca de 30 dias depois, é hora do diagnóstico.'},
@@ -370,11 +370,10 @@ function curral(){const cg=new THREE.Group();G.add(cg);POSTS=[];
     profundidade e uma cunha de terra aparecia "andando" com o jogador); o pasto fica 3 cm abaixo */
  const R=ROOF,rw=R.x1-R.x0,rd=R.z1-R.z0,cT=concT();cT.repeat.set((rw+.4)/2,(rd+.4)/2);
  const sT=soilT();sT.repeat.set(1,1);const sM=M(0xffffff,{map:sT,roughness:1,envMapIntensity:.35});
- sM.color.setHex(0xc7a887).convertSRGBToLinear();fotoPBR(sM,'terra',1,1,.65); /* v8: barro com profundidade - cor/normal/rugosidade gerados do mesmo relevo (torroes, pedras, casco, umidade), UV em metros/2,6. Piso do tronco (laje de concreto) intocado. */
+ sM.color.setHex(0x8a6448).convertSRGBToLinear();fotoPBR(sM,'terra',1,1,.65); /* v8: barro com profundidade - cor/normal/rugosidade gerados do mesmo relevo (torroes, pedras, casco, umidade), UV em metros/2,6. Piso do tronco (laje de concreto) intocado. */
  /* variacao em escala grande por posicao no mundo: quebra a repeticao do tile
     (umidade e tom mudam ao longo do curral, sem parecer um PNG repetido) */
- sM.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
- sh.fragmentShader='varying vec3 vWP;\nfloat bh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat bn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(bh(i),bh(i+vec2(1.,0.)),f.x),mix(bh(i+vec2(0.,1.)),bh(i+vec2(1.,1.)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat bm=bn(vWP.xz*.16)*.6+bn(vWP.xz*.045+7.3)*.4; diffuseColor.rgb*=mix(.72,1.12,bm); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.82,.74,.68),smoothstep(.62,.92,bm)*.55);')};
+ /* v16: terra uniforme, toda no marrom escuro (sem manchas claras nem variação por posição) */
  const sx0=CUR.x0-.25,sx1=CUR.x1+.25,sz0=CUR.z0-.25,sz1=CUR.z1+.25,cx0=R.x0-.2,cx1=R.x1+.2,cz0=R.z0-.2,cz1=R.z1+.2;
  /* v14: terra só dentro das baias, embaixo dos animais; o resto do curral é piso de tábuas de madeira */
  const px0=PEN.x0,pz1=PEN.z1+.08;
@@ -390,7 +389,7 @@ function curral(){const cg=new THREE.Group();G.add(cg);POSTS=[];
  {const cs=penC(nPens()),cl=new THREE.InstancedMesh(clumpGeo(),grassMat(),cs.length*7),d=new THREE.Object3D(),c=new THREE.Color();let k=0,sd=777;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
   cs.forEach(x=>{for(let j=0;j<7;j++){const front=j<3,a=rr()*6.283,dd=.6+rr()*.8;
     const X=front?x+(rr()-.5)*1.4:x+Math.cos(a)*dd,Z=front?PEN.z1-.4-rr()*.45:PENZ+Math.sin(a)*dd*1.3;
-    d.position.set(Math.max(px0+.2,Math.min(sx1-.3,X)),0,Math.max(sz0+.3,Math.min(PEN.z1-.25,Z)));d.rotation.set(0,rr()*6.283,0);const s=.42+rr()*.3;d.scale.set(s,s*(.55+rr()*.3),s);d.updateMatrix();cl.setMatrixAt(k,d.matrix);
+    d.position.set(Math.max(px0+.75,Math.min(CUR.x1-.6,X)),0,Math.max(CUR.z0+.6,Math.min(PEN.z1-.7,Z))); /* v16: tufo inteiro dentro da terra, longe das tábuas */d.rotation.set(0,rr()*6.283,0);const s=.2+rr()*.14;d.scale.set(s,s*(1.1+rr()*.5),s); /* tufo pequeno (o modelo tem ~1,7 m de raio) */d.updateMatrix();cl.setMatrixAt(k,d.matrix);
     const v=.62+rr()*.28;c.setRGB(v*.66,v*.95,v*.5);cl.setColorAt(k++,c)}});
   cl.count=k;cl.receiveShadow=true;cl.castShadow=false;if(typeof instBounds==='function')instBounds(cl);cg.add(cl)}
  const cM=M(0xffffff,{map:cT,roughness:.92,envMapIntensity:.4,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
@@ -403,7 +402,7 @@ function curral(){const cg=new THREE.Group();G.add(cg);POSTS=[];
  const dampT=canvasTex(128,128,x=>{const g=x.createRadialGradient(64,64,4,64,64,62);g.addColorStop(0,'rgba(52,36,20,.5)');g.addColorStop(.6,'rgba(52,36,20,.28)');g.addColorStop(1,'rgba(52,36,20,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}).t;
  const dampM=new THREE.MeshBasicMaterial({map:dampT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
  let seed=12345;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
- for(let i=0;i<14;i++){const sc=.7+rnd()*1.1,dx=px0+sc/2+rnd()*(sx1-px0-sc),dz=sz0+sc/2+rnd()*(pz1-sz0-sc); /* v14: manchas de umidade só na terra das baias */
+ for(let i=0;i<0;i++){const sc=.7+rnd()*1.1,dx=px0+sc/2+rnd()*(sx1-px0-sc),dz=sz0+sc/2+rnd()*(pz1-sz0-sc); /* v14: manchas de umidade só na terra das baias */
   const o=mesh(new THREE.PlaneGeometry(sc,sc*(.55+rnd()*.5)),dampM,dx,.0145,dz,cg);o.rotation.x=-Math.PI/2;o.rotation.z=rnd()*6.28;o.castShadow=false;o.receiveShadow=false}
  /* área de trabalho coberta: pilares, terças e telhado metálico (sem pilar no meio da frente, para não cortar a placa) */
  const col=M(0x46515b,{metalness:.55,roughness:.45}),hz=z=>R.h0+(R.h1-R.h0)*(z-R.z0)/rd;
@@ -474,8 +473,8 @@ function labBuilding(){const g=new THREE.Group();g.position.set(9,0,4);G.add(g);
   OBJ.calendario={o:c,r:1.75,h:.75}}
  lin(g);const p=wp(g);rects.push([p.x-.95,p.x+.95,p.z-.62,p.z+.62]);return g}
 function drawCal(){if(!calT)return;const x=calT.x;x.fillStyle='#fff';x.fillRect(0,0,256,256);x.fillStyle='#0077c8';x.fillRect(0,0,256,64);
- x.fillStyle='#fff';x.font='700 30px Inter,sans-serif';x.textAlign='center';x.fillText('PROTOCOLO',128,44);x.fillStyle='#0b2b45';x.font='800 120px Inter,sans-serif';x.fillText('D'+calDay,128,200);
- x.fillStyle='#41b6e6';const m=Math.max(mis.cal,tk&&tk.pick?CALMAX:0,calDay),sp=Math.min(20,228/m);for(let i=0;i<=m;i++){x.globalAlpha=i<=calDay?1:.25;x.beginPath();x.arc(128+(i-m/2)*sp,236,Math.min(6,sp*.32),0,7);x.fill()}x.globalAlpha=1;x.textAlign='left';calT.t.needsUpdate=true}
+ x.fillStyle='#fff';x.font='700 30px Inter,sans-serif';x.textAlign='center';x.fillText(mis===MIS.te?'CICLO':'PROTOCOLO',128,44);x.fillStyle='#0b2b45';x.font='800 120px Inter,sans-serif';x.fillText('D'+calDay,128,200);
+ x.fillStyle='#41b6e6';const m=Math.max(mis.cal,tk&&tk.pick?calCfg().max:0,calDay),sp=Math.min(20,228/m);for(let i=0;i<=m;i++){x.globalAlpha=i<=calDay?1:.25;x.beginPath();x.arc(128+(i-m/2)*sp,236,Math.min(6,sp*.32),0,7);x.fill()}x.globalAlpha=1;x.textAlign='left';calT.t.needsUpdate=true}
 function ensureCart(){if(cart||!chosen)return;rig=chosen;mon=cartUS();cart=rig.children[rig.children.length-1];chosen.remove(cart);G.add(cart);
  /* carrinho do ultrassom ao lado do tronco, com o monitor virado para quem trabalha atrás da vaca */
  cart.position.set(TRC.x-1.22,0,TRC.z+1.25);cart.rotation.y=.85;cart.scale.setScalar(1.1);drawUS(mon,mis.tube?'opu':'us',0,0);
@@ -493,7 +492,7 @@ function metalSign(txt,par,x,y,z,ry,w){w=w||.8;const h=.32,g=new THREE.Group();g
  mesh(new THREE.BoxGeometry(w,h,.01),M(0xb8c0c6,{metalness:.7,roughness:.35}),0,0,-.006,g).castShadow=false;const b=mesh(new THREE.PlaneGeometry(w,h),m,0,0,.003,g);b.castShadow=false;
  const cl=M(0x8f989e,{metalness:.8,roughness:.3});[-w*.32,w*.32].forEach(px=>{mesh(new THREE.BoxGeometry(.035,.09,.03),cl,px,h/2+.02,-.012,g)});return b}
 const penXs=n=>penC(n),PENZ=-5.8;
-function buildField(){clearG();upd=()=>{};envField();pasture();if(typeof ENVG!=='undefined'&&ENVG){ENVG.position.set(0,0,0);ENVG.rotation.y=0;ENVG.traverse(o=>{if(o.userData.cs0!==undefined){o.castShadow=o.userData.cs0;delete o.userData.cs0}if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isShaderMaterial)return;m.clippingPlanes=[];m.clipIntersection=false;m.clipShadows=false})})}EYES=[];OBJ={};rects=[];circles=[];cows=[];cart=null;mon=null;chosen=null;calT=null;
+function buildField(){clearG();upd=()=>{};envField();pasture();if(typeof ENVG!=='undefined'&&ENVG){ENVG.position.set(0,0,0);ENVG.rotation.y=0;ENVG.children.forEach(o=>{if(o.userData.hills)o.visible=true});ENVG.traverse(o=>{if(o.userData.cs0!==undefined){o.castShadow=o.userData.cs0;delete o.userData.cs0}if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isShaderMaterial)return;m.clippingPlanes=[];m.clipIntersection=false;m.clipShadows=false})})}EYES=[];OBJ={};rects=[];circles=[];cows=[];cart=null;mon=null;chosen=null;calT=null;
  B=[CUR.x0+.35,CUR.x1-.35,CUR.z0+.35,CUR.z1-.35];curral();labBuilding();fieldTable();flowers();
  const ch=mis.tasks[0],xs=penXs(ch.o.length),c=G2.cow;
  /* placas de aço presas na frente de tubos de cada baia, abaixo da cabeça do animal */
@@ -611,6 +610,7 @@ function vistaJanela(){
   R.localClippingEnabled=true;const pl=[new THREE.Plane(new THREE.Vector3(1,0,0),-4.05),new THREE.Plane(new THREE.Vector3(-1,0,0),-4.05)];
   /* v15: sem clonar materiais (o clone do céu perdia a textura e o céu ficava preto, até no campo). O corte vale só
      enquanto se está no laboratório; buildField desfaz. Sombras do cenário externo desligadas aqui dentro (não aparecem). */
+  ENVG.children.forEach(o=>{if(o.userData.hills)o.visible=false}); /* v16: sem morros vistos de dentro do laboratório */
   ENVG.traverse(o=>{if(o.isMesh||o.isInstancedMesh){if(o.userData.cs0===undefined)o.userData.cs0=o.castShadow;o.castShadow=false}
    if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.isShaderMaterial)return;m.clippingPlanes=pl;m.clipIntersection=true;m.clipShadows=false})})}
  const rects0=rects,OBJ0=OBJ,chosen0=chosen,cart0=cart,mon0=mon;
@@ -828,8 +828,7 @@ function press(pick){if(!on||mode!=='walk'||busy||!tk)return;if(wrongW()&&!NOGL)
   delete OBJ['item:'+tk.item];holdItem(tk.item);SFX.pick();if(held&&held.userData.liq)held.userData.liq.scale.y=Math.max(.05,G2.tubeFill);done()}
  else if(tk.act==='use'){if(tk.tgt==='rear')glow(wp(n.o));if(hand.userData.glove&&heldKind){if(applyT>0)return;applyT=1;busy=true;const r0=runId;setTimeout(()=>{if(!on||r0!==runId)return;busy=false;done()},900)}else done()}
  else if(tk.act==='choice')chooseCow(n.i);
- else if(tk.act==='days'&&tk.pick)openCal();
- else if(tk.act==='days'){calDay=Math.min(tk.max,calDay+1);drawCal();SFX.day();toast('D'+calDay+(calDay<tk.max?' · continue avançando':''),'info');if(calDay>=tk.max)done()}
+ else if(tk.act==='days')openCal(); /* v16: todo calendário abre o painel central */
  else if(tk.act==='temp')openTemp();
  else if(tk.act==='micro')enterMicro()}
 /* comemoração da etapa: partículas saindo do alvo; sem alvo (item já na mão, porta), sai logo à frente da câmera */
@@ -844,19 +843,35 @@ function chooseCow(i){if(tk.r!==undefined&&i!==tk.r){mist++;toast(Array.isArray(
 function glow(p){const g=mesh(Sp(.07,16,12),GL,p.x,p.y,p.z);tween(1.2,k=>{g.scale.setScalar(1+k*2.5);g.material.opacity=1-k;g.material.transparent=true},()=>G.remove(g))}
 /* calendário da IATF: o jogador avança e volta os dias do protocolo e marca o dia da inseminação.
    Cada dia mostra o que acontece no protocolo; marcar o dia errado conta como erro e explica por quê */
-const CALMAX=14,CALEV=d=>d===0?'Implante de progesterona colocado e hormônio para começar uma nova onda de folículos.':
- d<8?'O implante segura o ciclo. As fêmeas do lote vão ficando sincronizadas.':
- d===8?'Implante retirado e hormônios aplicados para induzir o cio e a ovulação.':
- d===9?'Folículo crescendo. A ovulação vem cerca de 2 dias depois da retirada do implante.':
- d===10?'Cerca de 48 horas depois da retirada do implante.':'Já se passaram '+(d-8)+' dias desde a retirada do implante.';
+/* v16: todo calendário abre o mesmo painel central com fundo desfocado. Cada missão tem o seu protocolo:
+   IATF = dias do protocolo hormonal (inseminar no D10); TE = dias do ciclo da receptora contados do cio (transferir no D7) */
+const CALS={
+ iatf:{t:'Protocolo de IATF',max:14,keys:[0,8],ok:d=>'Inseminar no D'+d,
+  ev:d=>d===0?'Implante de progesterona colocado e hormônio para começar uma nova onda de folículos.':
+   d<8?'O implante segura o ciclo. As fêmeas do lote vão ficando sincronizadas.':
+   d===8?'Implante retirado e hormônios aplicados para induzir o cio e a ovulação.':
+   d===9?'Folículo crescendo. A ovulação vem cerca de 2 dias depois da retirada do implante.':
+   d===10?'Cerca de 48 horas depois da retirada do implante.':'Já se passaram '+(d-8)+' dias desde a retirada do implante.',
+  early:'Cedo demais: a fêmea ainda está longe da ovulação e o sêmen perde a força antes do óvulo ser liberado. Avance mais.',
+  late:'Tarde demais: a ovulação já passou e o óvulo não pode mais ser fertilizado. Volte alguns dias.'},
+ te:{t:'Ciclo da receptora',max:12,keys:[0,7],ok:d=>'Transferir no D'+d,
+  ev:d=>d===0?'Cio da receptora: é o dia zero do ciclo dela.':
+   d<=2?'Ovulação. No lugar do folículo começa a se formar o corpo lúteo.':
+   d<7?'O corpo lúteo cresce e produz progesterona. O útero vai se preparando.':
+   d===7?'Sete dias depois do cio.':'Já se passaram '+d+' dias desde o cio.',
+  early:'Cedo demais: o útero da receptora ainda não chegou ao estágio do embrião de 7 dias. Avance mais.',
+  late:'Tarde demais: o ciclo da receptora já passou do estágio do embrião de 7 dias. Volte alguns dias.'}};
+const calCfg=()=>mis===MIS.te?CALS.te:CALS.iatf;
+let CALMAX=14;
 function openCal(){const p=q('#cp');if(!p){calDay=Math.min(tk.max,calDay+1);drawCal();if(calDay>=tk.max)done();return}
- const msg=q('#cpMsg'),ui=()=>{q('#cpD').textContent='D'+calDay;q('#cpE').textContent=CALEV(calDay);q('#cpOk').textContent='Inseminar no D'+calDay;
+ const cf=calCfg();CALMAX=cf.max;q('#cpT').textContent=cf.t;
+ const msg=q('#cpMsg'),ui=()=>{q('#cpD').textContent='D'+calDay;q('#cpE').textContent=cf.ev(calDay);q('#cpOk').textContent=cf.ok(calDay);
   q('#cpM').disabled=calDay<=0;q('#cpP').disabled=calDay>=CALMAX;
-  q('#cpL').innerHTML=Array.from({length:CALMAX+1},(_,i)=>`<i class="${i<calDay?'p':''}${i===calDay?' c':''}${i===0||i===8?' k':''}"><span>${i===0||i===8?'D'+i:''}</span></i>`).join('');drawCal()};
+  q('#cpL').innerHTML=Array.from({length:CALMAX+1},(_,i)=>`<i class="${i<calDay?'p':''}${i===calDay?' c':''}${cf.keys.includes(i)?' k':''}"><span>${cf.keys.includes(i)?'D'+i:''}</span></i>`).join('');drawCal()};
  const step=d=>{const n=Math.max(0,Math.min(CALMAX,calDay+d));if(n===calDay)return;calDay=n;msg.hidden=true;SFX.day();ui()};
  q('#cpM').onclick=()=>step(-1);q('#cpP').onclick=()=>step(1);
  q('#cpOk').onclick=()=>{if(calDay===tk.max){closeCal();done();return}
-  mist++;SFX.warn();msg.textContent=calDay<tk.max?'Cedo demais: a fêmea ainda está longe da ovulação e o sêmen perde a força antes do óvulo ser liberado. Avance mais.':'Tarde demais: a ovulação já passou e o óvulo não pode mais ser fertilizado. Volte alguns dias.';
+  mist++;SFX.warn();msg.textContent=calDay<tk.max?cf.early:cf.late;
   msg.hidden=false;msg.classList.remove('shake');void msg.offsetWidth;msg.classList.add('shake')};
  q('#cpX').onclick=closeCal;msg.hidden=true;releaseAll();p.hidden=false;q('#cpBg').hidden=false;q('#stage').classList.add('cal');ui();setTimeout(()=>q('#cpP').focus({preventScroll:true}),50)}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&q('#stage').classList.contains('cal'))closeCal()});

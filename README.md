@@ -27,7 +27,7 @@ Ao tocar em **Vamos começar**, o jogador escolhe entre **Treinar** (as três mi
 - Curral com piso de tábuas de madeira e terra só nas baias dos animais, com tufos de capim.
 - Mais leve: árvores e grama desenhadas só quando aparecem na tela e resolução que se ajusta ao aparelho, sem perder qualidade.
 - Laboratório com porta no centro e janelas dos dois lados que mostram o curral de verdade, e entrada e saída livres a qualquer momento.
-- Calendário do protocolo da IATF no centro da tela, com fundo desfocado.
+- Calendários (protocolo da IATF e ciclo da receptora na TE) no centro da tela, com fundo desfocado.
 - Microscópio com aceleração 2x e um curral para cada animal da missão.
 - Correções: personagem que continuava andando sozinho, botão Voltar no meio da animação, joystick mais baixo no celular e abertura das missões mais rápida.
 
@@ -40,7 +40,7 @@ Ao tocar em **Vamos começar**, o jogador escolhe entre **Treinar** (as três mi
 |---|---|---|
 | Produzir um embrião (PIV) | Multiplicar a genética de uma doadora | Escolher a doadora, aspirar os oócitos (OPU), levar ao laboratório, maturar na estufa a 38,5 °C, fertilizar no microscópio, cultivar o embrião por 7 dias e inovular a receptora |
 | Conduzir uma inseminação (IATF) | Inseminar o lote no momento certo | Definir o objetivo do lote, aplicar o implante hormonal no D0, escolher no calendário do protocolo o dia da inseminação (D10), inseminar e confirmar a gestação por ultrassom |
-| Preparar uma receptora (TE) | Preparar a fêmea que vai gestar o embrião | Escolher a receptora pela condição corporal e pelo ciclo, sincronizar até o D7, inovular o embrião e confirmar a prenhez por ultrassom |
+| Preparar uma receptora (TE) | Preparar a fêmea que vai gestar o embrião | Escolher a receptora pela condição corporal e pelo ciclo, marcar no calendário do ciclo o dia da transferência (D7), inovular o embrião e confirmar a prenhez por ultrassom |
 
 
 ---
@@ -53,7 +53,7 @@ Toda missão concluída vale de 1 a 3 estrelas. A regra é a mesma nas três: **
 |---|---|
 | PIV | Ajustar a estufa numa temperatura diferente de 38,5 °C |
 | IATF | Confirmar no calendário um dia de inseminação diferente do D10 |
-| TE | Escolher uma receptora inadequada (condição corporal ou ciclo errados) |
+| TE | Escolher uma receptora inadequada (condição corporal ou ciclo errados) ou marcar no calendário um dia de transferência diferente do D7 |
 
 | Resultado | Estrelas |
 |---|---|
@@ -75,7 +75,7 @@ O tempo **não tira estrela**: ele fica salvo como recorde pessoal de cada miss�
 | Olhar | Arrastar o mouse | Arrastar na tela |
 | Interagir | E ou Espaço (segurar quando a instrução pedir) | Botão de ação na direita |
 | Acelerar o microscópio (2x) | Segurar na faixa da direita da tela | Segurar na faixa da direita da tela |
-| Calendário da IATF | Botões − e + e Confirmar (Esc fecha) | Botões − e + e Confirmar |
+| Calendários (IATF e TE) | Botões − e + e Confirmar (Esc fecha) | Botões − e + e Confirmar |
 | Som | Botão de som no canto da tela | Botão de som no canto da tela |
 
 Uma seta azul sobre o alvo (e na borda da tela, quando ele está fora de vista) indica sempre o próximo passo, e as instruções aparecem em balões na tela.
