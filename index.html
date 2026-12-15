@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Santo Rebanho"><meta name="theme-color" content="#0b2b45">
 <title>Santo Rebanho — Simulador 3D</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="jogo.css?v=20261215mvp13"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Miriam+Libre:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="jogo.css?v=20261215mvp15"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Miriam+Libre:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* PALETA PROVISÓRIA: aproximações sRGB dos Pantone 3005 C (azul), 298 C (ciano) e 367 C (verde-limão) citados na identidade.
    Confirmar os HEX oficiais com a Santo Rebanho antes da versão final. */
@@ -369,7 +369,7 @@ function skyEnv(){if(ENVSKY)return ENVSKY;const pm=new THREE.PMREMGenerator(R),e
  ENVSKY=pm.fromScene(es).texture;pm.dispose();return ENVSKY}
 function scenery(){
 const dome=new THREE.Mesh(new THREE.SphereGeometry(80,48,24),skyMat());
-dome.renderOrder=-2;dome.frustumCulled=false;dome.onBeforeRender=(r,sc,cam)=>{dome.position.set(cam.position.x,0,cam.position.z)};G.add(dome);
+dome.renderOrder=-2;dome.frustumCulled=false;dome.onBeforeRender=(r,sc,cam)=>{dome.position.set(cam.position.x,0,cam.position.z);if(dome.parent&&dome.parent!==sc){dome.parent.updateMatrixWorld();dome.parent.worldToLocal(dome.position)}};G.add(dome);
 const sun=new THREE.Sprite(new THREE.SpriteMaterial({map:SUNT,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sun.position.set(-8,6.5,-1).normalize().multiplyScalar(70);sun.scale.set(24,24,1);sun.material.opacity=.5;G.add(sun);
 {const rg=new THREE.RingGeometry(70,520,180,30),pa=rg.attributes.position,cl=[],c1=new THREE.Color(0x4f8a3a).convertSRGBToLinear(),c2=new THREE.Color(0x8fae78).convertSRGBToLinear(),cc=new THREE.Color();
 for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),r=Math.hypot(x,y),an=Math.atan2(y,x),t=Math.min(1,Math.max(0,(r-85)/150)),hg=t*t*(10*Math.sin(an*3+1.3)+7*Math.sin(an*7+.4)+4*Math.sin(an*13+2.1)+16);pa.setZ(i,Math.max(-.3,hg*Math.min(1,(r-70)/60)));cc.copy(c1).lerp(c2,Math.min(1,t*1.3));cl.push(cc.r,cc.g,cc.b)}
@@ -417,7 +417,7 @@ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat
 gm.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
 sh.fragmentShader='varying vec3 vWP;\nfloat hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1.,0.)),f.x),mix(hh(i+vec2(0.,1.)),hh(i+vec2(1.,1.)),f.x),f.y);}\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat mc=nn(vWP.xz*.045)*.6+nn(vWP.xz*.17)*.3+nn(vWP.xz*.6)*.1;diffuseColor.rgb*=vec3(.82+.36*mc,.84+.3*mc,.78+.3*mc);')};
 mesh(Cy(900,900,.2,96),gm,0,-.13,0)}
-{const mob=matchMedia('(pointer:coarse)').matches,q=mob?.55:1;/* v7: pasto externo bem mais cheio, em aneis com LOD (perto denso, longe maior e mais espacado); mascara grassOK continua barrando curral/caminho/concreto */clumpGrass(mob?800:1300,7,28,.95);grass(30000*q|0,7,24,.88);grass(18000*q|0,18,38,1);grass(12000*q|0,34,62,1.25);cloverScatter(mob?500:800)}scenery();ENVG=new THREE.Group();G.children.slice().forEach(c=>ENVG.add(c));G.add(ENVG)}
+{const mob=matchMedia('(pointer:coarse)').matches,q=mob?.55:1;/* v7: pasto externo bem mais cheio, em aneis com LOD (perto denso, longe maior e mais espacado); mascara grassOK continua barrando curral/caminho/concreto */[clumpGrass(mob?800:1300,7,28,.95),grass(30000*q|0,7,24,.88),grass(18000*q|0,18,38,1),grass(12000*q|0,34,62,1.25),cloverScatter(mob?500:800)].forEach(im=>sectorize(im,12))}scenery();ENVG=new THREE.Group();G.children.slice().forEach(c=>ENVG.add(c));G.add(ENVG)}
 
 function leg(x,z,front,off){
 const hip=new THREE.Group();hip.position.set(x,1.35,z);cw.add(hip);const m=cowM();
@@ -653,6 +653,14 @@ for(let i=0;i<n;i++){const P=next();
 d.position.set(P[0],-.02,P[1]);d.rotation.set(0,Math.random()*6.283,0);const s=sc*(.75+Math.random()*.55);d.scale.set(s,s*(.5+Math.random()*.25),s);d.updateMatrix();im.setMatrixAt(i,d.matrix);
 const v=.6+Math.random()*.3;c.setRGB(v*(.6+Math.random()*.15),v*(.92+Math.random()*.15),v*(.5+Math.random()*.15));im.setColorAt(i,c)}
 im.frustumCulled=false;im.receiveShadow=true;G.add(im);return im}
+/* v14: divide um campo de grama em fatias (como pizza) em volta do centro: so as fatias que aparecem na tela
+   sao desenhadas. Mesma quantidade de grama, mesma aparencia, bem menos trabalho por quadro */
+function sectorize(im,K){const par=im.parent;if(!par)return;const M4=new THREE.Matrix4(),P=new THREE.Vector3(),c=new THREE.Color(),bins=Array.from({length:K},()=>[]);
+ for(let i=0;i<im.count;i++){im.getMatrixAt(i,M4);P.setFromMatrixPosition(M4);bins[Math.min(K-1,Math.floor((Math.atan2(P.z,P.x)+Math.PI)/(2*Math.PI)*K))].push(i)}
+ bins.forEach(b=>{if(!b.length)return;const m=new THREE.InstancedMesh(im.geometry,im.material,b.length);m.receiveShadow=im.receiveShadow;m.castShadow=im.castShadow;
+  b.forEach((i,j)=>{im.getMatrixAt(i,M4);m.setMatrixAt(j,M4);if(im.instanceColor){im.getColorAt(i,c);m.setColorAt(j,c)}});
+  const g=m.geometry;m.geometry=g.clone();instBounds(m);m.geometry.boundingSphere.radius+=.6;par.add(m)});
+ par.remove(im);im.geometry.dispose&&0}
 /* trevos do modelo do Luis espalhados no pasto (cartao com alpha da textura dele) */
 function cloverScatter(n){const t=new THREE.TextureLoader().load('texturas/trevo.png');t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
 const m=new THREE.MeshStandardMaterial({map:t,alphaTest:.45,side:THREE.DoubleSide,roughness:.8});
@@ -788,7 +796,7 @@ function leafMat2(){if(LFM)return LFM;const L=(s,c)=>{const t=new THREE.TextureL
  const wind=sh=>{sh.uniforms.uT=GT;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nvec3 ip=instanceMatrix[3].xyz;\n#else\nvec3 ip=vec3(0.);\n#endif\nfloat wv=sin(uT*1.7+ip.x*.9+ip.z*.7)*.6+sin(uT*3.9+ip.y*2.3+ip.x)*.25;transformed+=vec3(.06,.03,.05)*wv*position.y;')};
  LFM.onBeforeCompile=sh=>{wind(sh);sh.vertexShader=sh.vertexShader.replace('uniform float uT;','uniform float uT;\nattribute vec3 aN;').replace('#include <defaultnormal_vertex>','#include <defaultnormal_vertex>\ntransformedNormal=normalize(normalMatrix*normalize(mix(objectNormal,aN,.82)));');
  sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nnormal=normalize(vNormal);')};LFD=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaMap:am,alphaTest:.42});LFD.onBeforeCompile=wind;
- for(let q=0;q<4;q++){const g=new THREE.PlaneGeometry(1,1,5,5);g.translate(0,.5,0);
+ for(let q=0;q<4;q++){const g=new THREE.PlaneGeometry(1,1,2,3); /* v14: 12 triangulos por raminho (eram 50); a curva em V continua */g.translate(0,.5,0);
   const pp=g.attributes.position;for(let i=0;i<pp.count;i++){const px=pp.getX(i),py=pp.getY(i);
    pp.setZ(i,.20*px*px+.14*py*py-.05*py)} /* cartao curvado em V e arqueado: sem plano chapado */
   g.computeVertexNormals();
@@ -802,7 +810,19 @@ function foliage(par,tips,per,sz,seed,cc,crad,far){leafMat2();const r=crand(seed
   X.set(r()-.5,r()-.5,r()-.5).cross(Y).normalize();Z.crossVectors(X,Y);const s=sz*(.72+r()*.6);
   const im=ims[k++%4],ix=im.userData.n++;M4.makeBasis(X.multiplyScalar(s),Y.multiplyScalar(s),Z.multiplyScalar(s)).setPosition(P.clone().addScaledVector(Y.normalize(),-.5*s));im.setMatrixAt(ix,M4);im.userData.aN.set([N.x,N.y,N.z],ix*3);
   const out=Math.min(1,P.distanceTo(cc)/crad),hy=Math.min(1,Math.max(0,(P.y-cc.y)/crad*.6+.55)),v=(.42+.68*out*out)*(.52+.58*hy)*(.78+r()*.45);c.setRGB(v*(.42+r()*.16),v*(.78+r()*.18),v*(.36+r()*.14));im.setColorAt(ix,c)}}); /* variacao de tom por raminho: sol, sombra e amarelo de folha nova */
- ims.forEach(m=>{m.count=m.userData.n;m.geometry=m.geometry.clone();m.geometry.setAttribute('aN',new THREE.InstancedBufferAttribute(m.userData.aN,3));m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true})}
+ ims.forEach(m=>{m.count=m.userData.n;m.geometry=m.geometry.clone();m.geometry.setAttribute('aN',new THREE.InstancedBufferAttribute(m.userData.aN,3));m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;instBounds(m)})}
+/* v14: esfera envolvente de verdade (todas as instancias): a copa so e desenhada quando aparece na tela ou na sombra */
+function instBounds(m){const P=new THREE.Vector3(),M4=new THREE.Matrix4(),b=new THREE.Box3();for(let i=0;i<m.count;i++){m.getMatrixAt(i,M4);P.setFromMatrixPosition(M4);b.expandByPoint(P)}
+ if(b.isEmpty())return;const sp=new THREE.Sphere();b.getBoundingSphere(sp);sp.radius+=1.6;m.geometry.boundingSphere=sp;m.frustumCulled=true}
+/* v14: junta os galhos de uma copa num unico desenho (antes cada galho era uma chamada de desenho separada) */
+function mergeLimbs(par,mat){const list=par.children.filter(o=>o.isMesh&&o.material===mat&&!o.isInstancedMesh);if(list.length<2)return;
+ let nv=0,ni=0;list.forEach(o=>{nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count});
+ const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),uv=new Float32Array(nv*2),idx=new (nv>65535?Uint32Array:Uint16Array)(ni),nm=new THREE.Matrix3(),v=new THREE.Vector3();let ov=0,oi=0;
+ list.forEach(o=>{o.updateMatrix();nm.getNormalMatrix(o.matrix);const g=o.geometry,p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,ix=g.index;
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrix);pos.set([v.x,v.y,v.z],(ov+i)*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();nor.set([v.x,v.y,v.z],(ov+i)*3);uv.set([u.getX(i),u.getY(i)],(ov+i)*2)}
+  for(let i=0;i<ix.count;i++)idx[oi+i]=ix.getX(i)+ov;ov+=p.count;oi+=ix.count;par.remove(o);g.dispose()});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();
+ const mm=new THREE.Mesh(g,mat);mm.castShadow=list[0].castShadow;mm.receiveShadow=list[0].receiveShadow;par.add(mm);return mm}
 function branch(g,a,dir,len,r0,r1,tips,tr,r,lean){const m=a.clone().addScaledVector(dir,len*.5).add(new THREE.Vector3((r()-.5)*.25,(r()-.2)*.2,(r()-.5)*.25).multiplyScalar(len)),b=m.clone().addScaledVector(dir,len*.5).add(new THREE.Vector3((r()-.5)*.3,lean*.15,(r()-.5)*.3).multiplyScalar(len));
  const rm=(r0+r1)/2;limb(g,[a.x,a.y,a.z],[m.x,m.y,m.z],r0,rm,BKL).castShadow=true;limb(g,[m.x,m.y,m.z],[b.x,b.y,b.z],rm,r1,BKL).castShadow=true;tips&&tips.push({p:b,d:b.clone().sub(m).normalize(),r:tr});return{m,b,d:b.clone().sub(a).normalize()}}
 function tree(x,z,sc,seed,far){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(sc);g.rotation.y=seed*1.7;G.add(g);const r=crand(seed*31337+17);const bk=barkMat();
@@ -814,11 +834,11 @@ function tree(x,z,sc,seed,far){const g=new THREE.Group();g.position.set(x,0,z);g
  for(let i=0;i<(far?1:3);i++){const d=new THREE.Vector3((r()-.5)*.6,1,(r()-.5)*.6).normalize();branch(cr,top,d,1+r()*.7,.1,.04,tips,.8,r,0)}
  const cc=tips.reduce((a,t)=>a.add(t.p),new THREE.Vector3()).multiplyScalar(1/tips.length),crad=tips.reduce((a,t)=>Math.max(a,t.p.distanceTo(cc)),0)+.6;
  const mob=matchMedia('(pointer:coarse)').matches;foliage(cr,tips,far?72:mob?58:96,far?1.2:.62,seed,cc,crad,far); /* v6: copa redonda e cheia, raminhos menores e bem mais numerosos */
- TR.push({g:cr,s:seed});return g}
+ mergeLimbs(cr,BKL);TR.push({g:cr,s:seed});return g}
 /* arbusto: hastes curtas saindo do chão com raminhos de folhas reais */
 function cozyBush(par,x,y,z,s,seed){seed=seed||((x*73+z*31)|0);const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);par.add(g);const r=crand(seed*977+5);barkMat();
  const tips=[];for(let i=0;i<6;i++){const a=i/6*6.283+r(),d=new THREE.Vector3(Math.cos(a)*.6,.8+r()*.4,Math.sin(a)*.6).normalize();branch(g,new THREE.Vector3((r()-.5)*.2,0,(r()-.5)*.2),d,.55+r()*.4,.035,.015,tips,.42,r,0)}
- const cc=new THREE.Vector3(0,.45,0);foliage(g,tips,54,.44,seed,cc,1.1,false);return g}
+ const cc=new THREE.Vector3(0,.45,0);foliage(g,tips,54,.44,seed,cc,1.1,false);mergeLimbs(g,BKL);return g}
 
 /* logo da equipe (hexágono com "h"), desenhada em canvas: dark=true é o hexágono escuro com h branco */
 const HXL={};function hexLogoTex(dark){if(HXL[dark])return HXL[dark];const W=256,c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d');
@@ -978,7 +998,12 @@ cv.addEventListener('dblclick',()=>{V.d=V.d0;V.az=V.az0;V.el=V.el0})}
 function build(k){clearG();G.rotation.set(0,0,0);
 const cs=k==='cow'||k==='tr';S.background=cs?new THREE.Color(0xf2c9a0):LAB;S.fog=cs?new THREE.FogExp2(0xf2c9a0,.011):null;R.toneMappingExposure=cs?1.08:.92;CIN=null;setCap(0);setFlash(0);dl.color.setHex(cs?0xffa860:0xfff4e0);dl.intensity=cs?2.5:1.35;dl.position.set(cs?-8:4,cs?3.4:8,5);HL.color.setHex(cs?0xffd9b0:0xffffff);HL.groundColor.setHex(cs?0x4a6a30:0x7a9a88);HL.intensity=cs?.65:.45;setCam(cams[k]);
 ({cow:()=>bCow(0),dish:bDish,fiv:bFiv,emb:bEmb,tr:()=>bCow(1,1)}[k])()}
-function loop(ms){requestAnimationFrame(loop);GT.value=ms/1000;PT=ms/1000;TR.forEach(o=>{o.g.rotation.z=Math.sin(ms/1000*.8+o.s)*.015;o.g.rotation.x=Math.sin(ms/1000*.6+o.s*2)*.01});const c=$('#cv'),w=c.clientWidth,h=c.clientHeight,pr=R.getPixelRatio();
+/* v14: resolução adaptativa. Se o aparelho não segura ~45 quadros por segundo, a resolução interna desce um pouco
+   (até 1x); quando sobra fôlego, volta a subir até o máximo original. Texturas, sombras e modelos não mudam. */
+const PRMAX=R.getPixelRatio(),PRMIN=Math.min(PRMAX,1);let prFt=16,prLast=0,prAt=0;
+function adaptPR(ms){const d=ms-prLast;prLast=ms;if(d>0&&d<250)prFt+=(d-prFt)*.05;if(ms-prAt<1500||document.hidden)return;const pr=R.getPixelRatio();
+ let n=pr;if(prFt>22&&pr>PRMIN)n=Math.max(PRMIN,pr-.15);else if(prFt<14&&pr<PRMAX)n=Math.min(PRMAX,pr+.1);if(n!==pr){R.setPixelRatio(n);prAt=ms}}
+function loop(ms){requestAnimationFrame(loop);if(!window.__noAdapt)adaptPR(ms);GT.value=ms/1000;PT=ms/1000;TR.forEach(o=>{o.g.rotation.z=Math.sin(ms/1000*.8+o.s)*.015;o.g.rotation.x=Math.sin(ms/1000*.6+o.s*2)*.01});const c=$('#cv'),w=c.clientWidth,h=c.clientHeight,pr=R.getPixelRatio();
 if(c.width!==Math.floor(w*pr)||c.height!==Math.floor(h*pr)){R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
 applyCam();upd(ms/1000);if(window.GAME)GAME.tick(ms/1000);if(w&&h)R.render(S,C)}
 
@@ -1008,7 +1033,7 @@ $('#back').onclick=()=>{if(window.stopGame)stopGame();if(document.fullscreenElem
 function open(k,x,y){cur=SV[k];si=0;const de=document.documentElement;if(de.requestFullscreen&&!document.fullscreenElement)de.requestFullscreen({navigationUI:'hide'}).catch(()=>{});view('sim');const s=$('#sim');const r=s.getBoundingClientRect();s.style.setProperty('--ox',(x?x-r.left:r.width/2)+'px');s.style.setProperty('--oy',(y?y-r.top:120)+'px');s.classList.remove('iris');void s.offsetWidth;s.classList.add('iris');window.scrollTo(0,0);startGame(k)}
 requestAnimationFrame(loop);
 </script>
-<script src="luva.js?v=20261215mvp13"></script>
-<script src="jogo.js?v=20261215mvp13"></script>
+<script src="luva.js?v=20261215mvp15"></script>
+<script src="jogo.js?v=20261215mvp15"></script>
 </body>
 </html>

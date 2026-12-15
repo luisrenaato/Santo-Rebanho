@@ -24,6 +24,9 @@ Ao tocar em **Vamos começar**, o jogador escolhe entre **Treinar** (as três mi
 - Visual: céu e luz de dia, texturas fotográficas no chão, pasto, concreto e pedras, grama mais densa com trevos, árvores mais cheias, pelagem das vacas mais natural, lírios-da-paz e relógio de parede no laboratório, janela com a vista real do lado de fora.
 - Estrelas por missão com explicação de cada erro, recorde de tempo e certificado compartilhável.
 - Sons, partículas de comemoração nas cores da marca e botão de silenciar.
+- Curral com piso de tábuas de madeira e terra só nas baias dos animais, com tufos de capim.
+- Mais leve: árvores e grama desenhadas só quando aparecem na tela e resolução que se ajusta ao aparelho, sem perder qualidade.
+- Laboratório com porta no centro e janelas dos dois lados que mostram o curral de verdade, e entrada e saída livres a qualquer momento.
 - Calendário do protocolo da IATF no centro da tela, com fundo desfocado.
 - Microscópio com aceleração 2x e um curral para cada animal da missão.
 - Correções: personagem que continuava andando sozinho, botão Voltar no meio da animação, joystick mais baixo no celular e abertura das missões mais rápida.
@@ -116,7 +119,7 @@ Uma seta azul sobre o alvo (e na borda da tela, quando ele está fora de vista) 
 1. Clone o repositório.
 2. Rode um servidor local na pasta (por exemplo `python -m http.server`) e abra `http://localhost:8000` com internet (o Three.js vem de CDN, com reserva no jsDelivr). Abrindo o `index.html` direto pelo arquivo, as texturas fotográficas podem não carregar e o jogo usa as texturas de reserva.
 3. Sem internet ou sem WebGL, a interface abre e as etapas continuam navegáveis, com um aviso no lugar do 3D.
-4. Site: [Santo Rebanho](https://luisrenaato.github.io/Santo-Rebanho-/)
+4. Site: [Santo Rebanho](https://luisrenaato.github.io/Santo-Rebanho/)
 
 ---
 

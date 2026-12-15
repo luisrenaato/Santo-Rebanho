@@ -22,7 +22,14 @@ Versão da apresentação do MVP (15/12/2026)
 - Calendário da IATF abre no centro da tela, com o fundo desfocado; balão, joystick e botões somem enquanto ele está aberto. Fecha no X ou com Esc.
 - v13: junção com as melhorias visuais do Luiz de 15/12 (céu e luz de dia, texturas fotográficas em terra, pasto, concreto e pedras, grama com trevos, árvores mais cheias, pelagem nova, lírios-da-paz, relógio de parede e janela com a vista real). O brinco continua como na v12.
 - Correção: ao voltar do laboratório para o curral (fim da PIV), a cena travava com erro de sombra no corte da grama da janela. A grama agora volta sem plano de corte.
-- Versão dos arquivos: ?v=20261215mvp13.
+- v14: chão do curral em tábuas de madeira; terra só dentro das baias, embaixo dos animais, com tufos de capim na frente (onde a vaca come) e em volta das patas. Manchas de umidade só na terra.
+- v14, desempenho (mesma aparência): raminhos das árvores com 12 triângulos em vez de 50, galhos de cada árvore juntados num único desenho, copas e grama divididas em fatias para só desenhar o que aparece na tela e na sombra. Na vista inicial do curral: de 8,2 para 2,5 milhões de triângulos e de 1.046 para 370 chamadas de desenho por quadro.
+- v14: resolução adaptativa (se o aparelho cair abaixo de ~45 quadros por segundo, a resolução interna desce aos poucos até 1x; volta a subir quando sobra fôlego) e o passo do jogador não fica mais lento quando o quadro demora.
+- v15: laboratório igual por dentro e por fora. A porta fica no centro da parede, com uma janela dividida de cada lado (como na fachada), e essas janelas mostram o curral de verdade, no estado da missão. A janela do fundo mostra a paisagem real de trás do prédio. Peitoril das janelas a 1,05 m, dos dois lados.
+- v15: quadro da equipe e relógio passaram para a parede ao lado da porta.
+- v15: o jogador entra e sai do laboratório quando quiser (botão Entrar/Sair perto da porta). Se a tarefa atual é do outro lado, a seta aponta a porta.
+- v15: correção do céu preto. Ao entrar no laboratório, o céu era copiado sem a textura e ficava escuro, inclusive depois, no campo. Agora não se copia mais nada. As sombras do cenário de fora ficam desligadas enquanto se está dentro do laboratório (deixa mais leve).
+- Versão dos arquivos: ?v=20261215mvp15.
 
 Como executar
 - Rode um servidor local na pasta (ex.: python -m http.server) e abra http://localhost:8000, com internet (three.js vem do CDN cdnjs; há reserva no jsDelivr).
