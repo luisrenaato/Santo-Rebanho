@@ -1,7 +1,43 @@
 Santo Rebanho - Simulador 3D (versão Fase B)
 
+Versão da apresentação do MVP (15/12/2026)
+- Correção: o personagem não continua mais andando depois de soltar a tecla ou o joystick. O jogo agora solta tudo ao trocar de aba, sair da janela, abrir o menu do botão direito, mudar a tela cheia ou tirar todos os dedos da tela.
+- Correção: tocar em "Voltar" logo depois de concluir uma etapa não faz mais a tela final aparecer por cima do menu.
+- Joystick do celular mais baixo (26 px da borda, alinhado com o botão de ação).
+- Sons sintetizados (Web Audio, sem arquivos): pegar item, etapa concluída, aviso, dias do calendário, bipe do ultrassom ao segurar, passos, vento e passarinhos no curral e música curta no final. Botão de som no topo; a escolha fica salva.
+- Partículas nas cores da marca saindo do alvo a cada etapa concluída.
+- Estrelas por missão (concluir, sem erros, dentro do tempo-meta), recorde nos cartões da tela de missões e certificado de conclusão em PNG (com nome opcional), que no celular abre o compartilhamento.
+- Laboratório: quadro da logo da equipe refeito (moldura de madeira clara como a do quadro da marca, arte nos tons da sala) e porta interna igual à da fachada (vidro de corpo inteiro com batente grafite e puxador vertical, que também foi posto do lado de fora).
+- Escolha da vaca: vale a placa tocada ou a placa para onde o jogador está olhando (antes valia a mais próxima, e com as placas a 2,4 m uma da outra dava para escolher a vizinha sem querer). Receptora errada conta como erro e o aviso explica o motivo (condição corporal ou ciclo).
+- Entrada mais rápida: enquanto a abertura está na tela, o jogo já monta o curral da vitrine, compila os shaders e envia as texturas. "Vamos começar" abre a tela de missões sem a pausa do primeiro quadro.
+- Tela nova depois de "Vamos começar": escolha entre "Treinar" (as missões) e "Minha fazenda" (em breve).
+- Estufa: o aviso de temperatura errada aparece dentro do próprio painel, acima do botão Confirmar. Os avisos escondem a dica de controles para não se sobreporem.
+- Plantas de vaso do laboratório com a folha real das árvores (antes ficavam pretas porque a textura que o código pedia não existia).
+- Porta interna com vidro fumê escuro, como ela aparece vista de fora.
+- Curral de espera com uma baia por animal: 2 baias na IATF, 3 na PIV e na TE.
+- Estrelas: regra única, 3 menos 1 por erro técnico (mínimo 1). O tempo não tira estrela: aparece como recorde pessoal.
+- IATF: o calendário da mesa abre um painel com −, + e "Inseminar no Dx"; cada dia explica o que acontece no protocolo. Marcar o dia errado conta como erro e explica por quê (cedo ou tarde demais).
+- Microscópio: segurar a faixa direita da tela acelera a cena em 2x (no centro nada acontece).
+- Frente das baias com mourões só nos cantos e nas divisórias.
+- Calendário da IATF abre no centro da tela, com o fundo desfocado; balão, joystick e botões somem enquanto ele está aberto. Fecha no X ou com Esc.
+- v13: junção com as melhorias visuais do Luiz de 15/12 (céu e luz de dia, texturas fotográficas em terra, pasto, concreto e pedras, grama com trevos, árvores mais cheias, pelagem nova, lírios-da-paz, relógio de parede e janela com a vista real). O brinco continua como na v12.
+- Correção: ao voltar do laboratório para o curral (fim da PIV), a cena travava com erro de sombra no corte da grama da janela. A grama agora volta sem plano de corte.
+- v14: chão do curral em tábuas de madeira; terra só dentro das baias, embaixo dos animais, com tufos de capim na frente (onde a vaca come) e em volta das patas. Manchas de umidade só na terra.
+- v14, desempenho (mesma aparência): raminhos das árvores com 12 triângulos em vez de 50, galhos de cada árvore juntados num único desenho, copas e grama divididas em fatias para só desenhar o que aparece na tela e na sombra. Na vista inicial do curral: de 8,2 para 2,5 milhões de triângulos e de 1.046 para 370 chamadas de desenho por quadro.
+- v14: resolução adaptativa (se o aparelho cair abaixo de ~45 quadros por segundo, a resolução interna desce aos poucos até 1x; volta a subir quando sobra fôlego) e o passo do jogador não fica mais lento quando o quadro demora.
+- v15: laboratório igual por dentro e por fora. A porta fica no centro da parede, com uma janela dividida de cada lado (como na fachada), e essas janelas mostram o curral de verdade, no estado da missão. A janela do fundo mostra a paisagem real de trás do prédio. Peitoril das janelas a 1,05 m, dos dois lados.
+- v15: quadro da equipe e relógio passaram para a parede ao lado da porta.
+- v15: o jogador entra e sai do laboratório quando quiser (botão Entrar/Sair perto da porta). Se a tarefa atual é do outro lado, a seta aponta a porta.
+- v15: correção do céu preto. Ao entrar no laboratório, o céu era copiado sem a textura e ficava escuro, inclusive depois, no campo. Agora não se copia mais nada. As sombras do cenário de fora ficam desligadas enquanto se está dentro do laboratório (deixa mais leve).
+- v16: todo calendário abre o painel central com fundo desfocado. A TE ganhou o calendário do ciclo da receptora (D0 = cio; transferir no D7). Dia errado conta como erro e explica por quê.
+- v16: terra das baias uniforme no marrom escuro (sem manchas claras) e tufos de capim menores, sempre dentro da terra.
+- v16: galpão da Santo Rebanho atrás do laboratório (visto do campo e pela janela do fundo). De dentro do laboratório não aparecem os morros.
+- v17: no celular a imagem voltou a ficar nítida (resolução 2x e antialias, sem baixar a resolução sozinha). No PC nada muda.
+- v16, desempenho: sombras recalculadas a cada 3 quadros, resolução máxima 1,5 (antes 2), sem antisserrilhado em tela de alta densidade, grama distante sem sombra, resolução adaptativa podendo descer até 0,75 em aparelho fraco.
+- Versão dos arquivos: ?v=20261215mvp16.
+
 Como executar
-- Abra o index.html no navegador, com internet (three.js vem do CDN cdnjs; há reserva no jsDelivr).
+- Rode um servidor local na pasta (ex.: python -m http.server) e abra http://localhost:8000, com internet (three.js vem do CDN cdnjs; há reserva no jsDelivr).
 - Sem internet ou sem WebGL, a interface abre e as etapas continuam navegáveis, com aviso no lugar do 3D.
 
 O que mudou na Fase B
@@ -22,6 +58,43 @@ Abertura, missões e jogo em primeira pessoa
 - Controles no celular: joystick à esquerda, arrastar a tela para olhar, botão de ação à direita.
 - Uma seta azul sobre o alvo (e na borda da tela, quando ele está fora de vista) indica o próximo passo. As instruções entram e saem da tela em balões.
 - Ao concluir, uma tela final traz o link para santorebanho.com e o botão para voltar às missões.
+
+Curral de manejo (cenário do campo)
+- O campo virou um curral de manejo, como os de fazendas e centrais de IATF/TE: área de trabalho coberta com piso de concreto e telhado metálico, placa da marca, luminárias de LED.
+- Tronco de contenção metálico: pescoceira vermelha na frente (a cabeça da vaca fica para fora), porteira traseira tipo guilhotina erguida para o inseminador, laterais com portinholas, piso e tapete emborrachados, cilindros e alavancas amarelos.
+- Curral de espera com frente em tubos galvanizados: o lote fica ali e o animal escolhido é conduzido ao tronco. Cercas de réguas de madeira em mourões de eucalipto, porteira de entrada, botijão de sêmen ao lado da mesa, carrinho do ultrassom ao lado do tronco e laboratório anexo.
+- Cada vaca tem brinco de identificação próprio (bandeira numerada numa orelha e botão eletrônico na outra), em cores diferentes.
+- Texturas feitas em canvas com gradientes suaves (sem serrilhado) e cercas com mourões instanciados, para manter o jogo leve.
+
+Ajustes de cenário (rodada 2)
+- Curral de espera dividido em três baias com divisórias de tubo, uma por animal.
+- Placas dos perfis em chapa de aço escovado presas à cerca de tubos, abaixo da cabeça dos animais (antes flutuavam na frente do rosto). A placa "Receptora" fica presa na lateral do tronco.
+- Placa da Santo Rebanho no centro da faixa azul, branca e sem sombreamento; removido o pilar que a atravessava.
+- Corrigida a mancha de terra que "andava" com o jogador no concreto: a terra contorna a laje, sem sobreposição, e o pasto fica 3 cm abaixo.
+- Laboratório: janela de vidro de verdade com paisagem e sem planta no peitoril; plantas novas; paredes azul-acinzentadas com lambri azul-petróleo (contraste com a luva branca); porta de madeira com batente grafite, visor, barra e placa de saída; ar-condicionado split e câmera dome.
+- Prédio do laboratório: condensadora na fachada e câmera de segurança; outra câmera no pilar da cobertura.
+- Pipeta e palheta ficam dentro de caixas térmicas abertas, como na rotina real. Todos os itens pegos aparecem na mão, entre o polegar e o indicador.
+- Guia para colaboradores: PROJETO.md.
+
+Rodada 3: celular, Nelore e tela de missões
+- Campo de visão adaptado à tela: no celular em pé a visão horizontal passou de ~20° para ~57°, e deitado fica em ~90°; no computador, ~77°. Acaba a sensação de zoom (ex.: ao inovular, a vaca aparece inteira).
+- Setas e anéis de alvo com contorno branco.
+- Joystick do celular mais alto, longe da borda, para não girar a câmera sem querer.
+- Vacas da raça Nelore: sem chifres, com cupim e barbela, pelagem branca com focinho escuro (a textura original é repintada ao carregar).
+- Tela "Escolha sua missão": a foto foi substituída pela cena real do jogo em 3D (curral com o lote Nelore e câmera passeando); a foto continua na abertura e serve de reserva sem WebGL. No computador, a tela ficou em duas colunas (missões à esquerda, cena à direita).
+- Cada missão tem botão "Jogar", "Continuar" (em andamento) ou "Jogar novamente" (concluída).
+
+Rodada 4: Nelore mais real e jogo mais aconchegante
+- Vacas Nelore com cores por região, como nas fotos de referência: corpo branco-gelo, pescoço levemente acinzentado, focinho e cascos pretos, contorno escuro dos olhos, orelhas caídas e maiores (cinza por fora, rosadas por dentro) e vassoura da cauda preta. Cupim menor, de vaca (não de touro).
+- Árvores com copas fofas e arredondadas no lugar das folhas pontudas; folhas das plantas do laboratório com ponta arredondada.
+- Celular: luva de cano longo (como a de palpação), que sai pela borda da tela e não mostra mais o corte do punho; mão um pouco mais baixa e 6% maior. No computador nada mudou.
+
+Outras mudanças
+- Mão: só a direita, com a luva do modelo luva.js em branco (branco liso).
+- Ao abrir uma missão em andamento, o jogo pergunta se o jogador quer continuar da tarefa em que parou ou reiniciar.
+- Velocidade de caminhada maior (3,1 m/s; 4,6 m/s correndo com Shift).
+- Celular: botão "Tela cheia" no topo; ao deitar o celular, o primeiro toque na cena já expande a tela. No iPhone (o Safari não permite tela cheia em sites), o botão explica como adicionar à Tela de Início, de onde o jogo abre sem barra.
+- Celular: instruções das tarefas compactas (no máximo duas linhas de explicação) e, com o celular deitado, numa faixa no topo entre os botões.
 
 Pendências (ver diagnóstico)
 - Validar com a equipe técnica os tempos, temperaturas, a progressão de células por dia e os protocolos.
