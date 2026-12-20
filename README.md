@@ -86,3 +86,14 @@ Cola pra não confundir: **PIV cria, IATF insemina, TE transfere.**
   tarefa pedir). No toque: joystick à esquerda, arrastar a tela pra
   olhar e botão de ação à direita — conferido no cabeçalho de
   `jogo.js`.
+- **Funciona bem no celular com notch?** A página usa
+  `viewport-fit=cover` e respeita as áreas seguras do aparelho
+  (`env(safe-area-inset-top/bottom)`, conferido no `index.html`),
+  pra conteúdo não ficar embaixo do notch nem da barra de gestos.
+- **Precisa de internet pra abrir?** O simulador em si roda local,
+  mas as fontes (Inter e Miriam Libre, via Google Fonts) carregam
+  da internet — sem conexão, o navegador cai pras fontes do sistema
+  e o jogo continua abrindo. Limite honesto: ainda não há
+  `meta description`, `theme-color` nem favicon no `index.html`,
+  então aba/compartilhamento mostram só o título
+  "Santo Rebanho — Simulador 3D".
