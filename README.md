@@ -1,3 +1,53 @@
 # Santo-Rebanho-
 Simulador de gestão 
 Link <https://luisrenaato.github.io/Santo-Rebanho-/>
+
+Simulador 3D educacional da reprodução bovina: a pessoa percorre as etapas
+de **PIV** (produção in vitro de embriões), **IATF** (inseminação artificial
+em tempo fixo) e **TE** (transferência de embriões) tomando decisões em cada
+fase — doadora, oócitos, sêmen, embrião e receptora — e vendo o resultado
+na cena 3D.
+
+Cola pra não confundir: **PIV cria, IATF insemina, TE transfere.**
+
+## Como abrir
+
+- **Online:** o link acima, direto no navegador, sem instalar nada.
+- **Local:** abrir o `index.html` no navegador. É HTML, CSS e JavaScript
+  puros, sem build e sem dependências pra instalar.
+
+## Roteiro de apresentação (1 minuto)
+
+1. **Problema (10s):** reprodução bovina é um processo em etapas que
+   ninguém vê acontecendo — difícil de ensinar só com texto.
+2. **Cena (25s):** abrir o simulador, girar a cena 3D e avançar uma etapa
+   tomando a decisão que a tela pede.
+3. **Leitura (15s):** mostrar o retorno imediato da escolha e os pontos
+   de progresso das etapas.
+4. **Limite honesto (10s):** é simulação educacional — ensina o fluxo e
+   as decisões, não substitui protocolo veterinário nem dado de campo.
+
+## Estrutura
+
+- `index.html` — telas, textos das etapas e a cena.
+- `jogo.css` — visual, temas claro/escuro e responsivo.
+- `jogo.js` — lógica das etapas, decisões e retorno.
+- `img/` — imagens de abertura.
+- `santo-rebanho-3d/` — parte 3D do simulador.
+
+## Acessibilidade
+
+- Atributos `aria-label`, `aria-labelledby` e `aria-live` nas telas e
+  retornos.
+- Foco visível em botões e campos (`:focus-visible`).
+- `prefers-reduced-motion` respeitado: animações desligam pra quem pede.
+- Tema escuro automático (`prefers-color-scheme`) e manual.
+
+## Limites honestos
+
+- A paleta atual é **provisória**: aproximações sRGB dos Pantone 3005 C,
+  298 C e 367 C citados na identidade — os HEX oficiais ainda precisam
+  ser confirmados com a Santo Rebanho antes da versão final.
+- Os números e resultados das etapas são de simulação educacional,
+  não taxas reais de campo.
+- Sem cadastro, sem conta e sem coleta de dados: roda tudo no navegador.
