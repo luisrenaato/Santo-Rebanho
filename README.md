@@ -81,3 +81,8 @@ Cola pra não confundir: **PIV cria, IATF insemina, TE transfere.**
   e o cartão da missão mostra "Continuar · tarefa X/N" ou
   "Concluída ✓". Nada é enviado pra servidor — limpar os dados do
   navegador apaga esse progresso.
+- **Quais são os controles?** No teclado: WASD ou setas pra andar,
+  arrastar pra olhar e E/Espaço pra interagir (segurar quando a
+  tarefa pedir). No toque: joystick à esquerda, arrastar a tela pra
+  olhar e botão de ação à direita — conferido no cabeçalho de
+  `jogo.js`.
