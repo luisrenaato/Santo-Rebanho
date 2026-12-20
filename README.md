@@ -75,3 +75,9 @@ Cola pra não confundir: **PIV cria, IATF insemina, TE transfere.**
   respeitado — tudo conferido no `index.html`. Limite honesto: a cena
   3D não tem descrição textual completa do que acontece nela e ainda
   não foi testada com usuário de leitor de tela.
+- **Se eu fechar no meio, perco o progresso?** Não: a missão salva a
+  tarefa atual e o estado da simulação no `localStorage` do próprio
+  navegador (chave `santo-rebanho-progresso`, conferido em `jogo.js`),
+  e o cartão da missão mostra "Continuar · tarefa X/N" ou
+  "Concluída ✓". Nada é enviado pra servidor — limpar os dados do
+  navegador apaga esse progresso.
