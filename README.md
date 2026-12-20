@@ -51,3 +51,20 @@ Cola pra não confundir: **PIV cria, IATF insemina, TE transfere.**
 - Os números e resultados das etapas são de simulação educacional,
   não taxas reais de campo.
 - Sem cadastro, sem conta e sem coleta de dados: roda tudo no navegador.
+
+## Perguntas frequentes
+
+- **Precisa instalar alguma coisa?** Não. Online pelo link acima ou
+  abrindo o `index.html` local — HTML, CSS e JavaScript puros, sem build.
+- **Qual a diferença entre PIV, IATF e TE?** PIV cria o embrião em
+  laboratório (produção in vitro), IATF insemina a fêmea em tempo fixo
+  e TE transfere o embrião pronto pra receptora. Cola: **PIV cria,
+  IATF insemina, TE transfere.**
+- **Os resultados são taxas reais de campo?** Não. São números de
+  simulação educacional pra ensinar o fluxo e as decisões de cada
+  etapa — não substituem protocolo veterinário nem dado de campo.
+- **Precisa de cadastro?** Não. Sem conta e sem coleta de dados:
+  roda tudo no navegador.
+- **Funciona com movimento reduzido ou tema escuro?** Sim:
+  `prefers-reduced-motion` desliga as animações e o tema escuro segue
+  o sistema ou pode ser trocado manualmente.
