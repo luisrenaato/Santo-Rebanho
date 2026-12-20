@@ -68,3 +68,10 @@ Cola pra não confundir: **PIV cria, IATF insemina, TE transfere.**
 - **Funciona com movimento reduzido ou tema escuro?** Sim:
   `prefers-reduced-motion` desliga as animações e o tema escuro segue
   o sistema ou pode ser trocado manualmente.
+- **E a acessibilidade?** Página em `lang="pt-BR"`, avisos da simulação
+  em região `aria-live="polite"`, cena 3D com `role="img"` e
+  `aria-label` explicando como girar/aproximar, diálogo final com
+  `role="dialog"`/`aria-labelledby` e `prefers-reduced-motion`
+  respeitado — tudo conferido no `index.html`. Limite honesto: a cena
+  3D não tem descrição textual completa do que acontece nela e ainda
+  não foi testada com usuário de leitor de tela.
